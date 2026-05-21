@@ -22,8 +22,8 @@ export function LadderEditor() {
   const renderLadderLogic = (scale: number, isExpandedView: boolean) => (
     <div 
       className={cn(
-        "min-w-[500px] flex flex-col gap-8 relative border-l-4 border-cyan-500/30 pl-4 py-4 transition-transform duration-300 origin-top-left",
-        isExpandedView ? "min-h-[600px]" : "h-full"
+        "min-w-[280px] sm:min-w-[500px] flex flex-col gap-6 sm:gap-8 relative border-l-4 border-cyan-500/30 pl-3 sm:pl-4 py-3 sm:py-4 transition-transform duration-300 origin-top-left",
+        isExpandedView ? "min-h-[400px] sm:min-h-[600px]" : "h-full"
       )}
       style={{ transform: `scale(${scale})` }}
     >
@@ -128,41 +128,58 @@ export function LadderEditor() {
   );
 
   const expandedModal = isExpanded ? createPortal(
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 sm:p-8 bg-slate-950/80 backdrop-blur-sm transition-opacity">
-      <div className="relative w-full h-full max-w-[1600px] max-h-[1000px] bg-slate-900/95 border-2 border-cyan-500/50 rounded-2xl shadow-[0_0_50px_rgba(6,182,212,0.15)] flex flex-col overflow-hidden">
+    <div 
+      className="fixed inset-0 z-[9999] flex items-center justify-center p-0 sm:p-4 md:p-8 bg-slate-950/90 sm:bg-slate-950/80 backdrop-blur-sm"
+      onClick={(e) => { if (e.target === e.currentTarget) setIsExpanded(false); }}
+    >
+      <div className="relative w-full h-full sm:max-w-[95vw] md:max-w-[90vw] xl:max-w-[1600px] sm:max-h-[95vh] md:max-h-[90vh] bg-slate-900/95 sm:border-2 border-cyan-500/50 sm:rounded-2xl shadow-[0_0_50px_rgba(6,182,212,0.15)] flex flex-col overflow-hidden">
         
-        {/* Modal Header */}
-        <div className="flex items-center justify-between p-4 border-b border-cyan-500/30 bg-slate-800/50 shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-cyan-500/20 rounded-lg">
-              <Activity size={20} className="text-cyan-400" />
-            </div>
-            <div>
-              <h2 className="text-xl font-bold font-manrope text-slate-100">S7-1200 Ladder Logic Monitor</h2>
-              <div className="flex items-center gap-2 text-xs font-mono text-emerald-400">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                ONLINE - RUN MODE
+        {/* Modal Header - Responsive */}
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-3 sm:p-4 border-b border-cyan-500/30 bg-slate-800/50 shrink-0 gap-3 sm:gap-0">
+          {/* Title Row */}
+          <div className="flex items-center gap-2 sm:gap-3 w-full sm:w-auto justify-between sm:justify-start">
+            <div className="flex items-center gap-2 sm:gap-3">
+              <div className="p-1.5 sm:p-2 bg-cyan-500/20 rounded-lg shrink-0">
+                <Activity size={18} className="text-cyan-400 sm:w-5 sm:h-5" />
+              </div>
+              <div>
+                <h2 className="text-sm sm:text-lg md:text-xl font-bold font-manrope text-slate-100 leading-tight">Ladder Logic Monitor</h2>
+                <div className="flex items-center gap-1.5 text-[10px] sm:text-xs font-mono text-emerald-400">
+                  <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                  ONLINE
+                </div>
               </div>
             </div>
+            {/* Close button - visible on mobile in title row */}
+            <button 
+              onClick={() => setIsExpanded(false)}
+              className="sm:hidden p-2.5 bg-red-500/10 hover:bg-red-500/20 text-red-400 rounded-lg border border-red-500/20 transition-colors active:scale-95"
+            >
+              <X size={20} />
+            </button>
           </div>
           
-          <div className="flex items-center gap-4">
-            <div className="flex items-center gap-1 bg-slate-950/50 rounded-lg p-1 border border-slate-700">
-              <button onClick={handleZoomOut} className="p-2 rounded hover:bg-slate-800 text-slate-300 hover:text-sky-400 transition-colors" title="Zoom Out">
-                <ZoomOut size={18} />
+          {/* Controls Row */}
+          <div className="flex items-center gap-2 sm:gap-4 w-full sm:w-auto justify-between sm:justify-end">
+            {/* Zoom Controls */}
+            <div className="flex items-center gap-0.5 sm:gap-1 bg-slate-950/50 rounded-xl p-1 border border-slate-700">
+              <button onClick={handleZoomOut} className="p-2.5 sm:p-2 rounded-lg hover:bg-slate-800 text-slate-300 hover:text-sky-400 active:scale-90 transition-all" title="Zoom Out">
+                <ZoomOut size={20} className="sm:w-[18px] sm:h-[18px]" />
               </button>
-              <span className="text-xs font-mono text-slate-400 w-12 text-center">{Math.round(zoomLevel * 100)}%</span>
-              <button onClick={handleZoomIn} className="p-2 rounded hover:bg-slate-800 text-slate-300 hover:text-sky-400 transition-colors" title="Zoom In">
-                <ZoomIn size={18} />
+              <span className="text-xs font-mono text-slate-400 w-12 text-center tabular-nums">{Math.round(zoomLevel * 100)}%</span>
+              <button onClick={handleZoomIn} className="p-2.5 sm:p-2 rounded-lg hover:bg-slate-800 text-slate-300 hover:text-sky-400 active:scale-90 transition-all" title="Zoom In">
+                <ZoomIn size={20} className="sm:w-[18px] sm:h-[18px]" />
               </button>
-              <button onClick={handleResetZoom} className="p-2 rounded hover:bg-slate-800 text-slate-300 hover:text-sky-400 transition-colors border-l border-slate-700 ml-1" title="Reset Zoom">
-                <RefreshCw size={16} />
+              <div className="w-px h-6 bg-slate-700 mx-0.5" />
+              <button onClick={handleResetZoom} className="p-2.5 sm:p-2 rounded-lg hover:bg-slate-800 text-slate-300 hover:text-sky-400 active:scale-90 transition-all" title="Reset Zoom">
+                <RefreshCw size={18} className="sm:w-4 sm:h-4" />
               </button>
             </div>
             
+            {/* Close button - desktop only */}
             <button 
               onClick={() => setIsExpanded(false)}
-              className="p-2 bg-red-500/10 hover:bg-red-500/20 text-red-400 hover:text-red-300 rounded-lg border border-red-500/20 transition-colors"
+              className="hidden sm:flex p-2 bg-red-500/10 hover:bg-red-500/20 text-red-400 hover:text-red-300 rounded-lg border border-red-500/20 transition-colors"
             >
               <X size={24} />
             </button>
@@ -170,19 +187,19 @@ export function LadderEditor() {
         </div>
 
         {/* Modal Content / Workspace */}
-        <div className="flex-1 overflow-auto bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] bg-slate-950/50 p-8 cursor-grab active:cursor-grabbing">
-          <div className="w-max h-max">
+        <div className="flex-1 overflow-auto bg-slate-950/50 p-4 sm:p-6 md:p-8 overscroll-contain touch-pan-x touch-pan-y">
+          <div className="inline-block min-w-full">
             {renderLadderLogic(zoomLevel, true)}
           </div>
         </div>
         
-        {/* Modal Footer */}
-        <div className="border-t border-cyan-500/30 bg-slate-800/80 p-2 flex justify-between items-center text-xs text-slate-400 font-mono shrink-0">
-          <div className="flex gap-4">
-            <span>Total Rungs: 3</span>
-            <span>Active Rungs: {[!tags.HIGH_LIMIT && tags.PUMP_ENABLE, tags.ALARM_HIGH, tags.ALARM_LOW].filter(Boolean).length}</span>
+        {/* Modal Footer - Responsive */}
+        <div className="border-t border-cyan-500/30 bg-slate-800/80 px-3 py-2 sm:px-4 flex flex-wrap justify-between items-center gap-1 text-[10px] sm:text-xs text-slate-400 font-mono shrink-0">
+          <div className="flex gap-3 sm:gap-4">
+            <span>Rungs: 3</span>
+            <span>Active: {[!tags.HIGH_LIMIT && tags.PUMP_ENABLE, tags.ALARM_HIGH, tags.ALARM_LOW].filter(Boolean).length}</span>
           </div>
-          <div>Cycle Time: 12ms</div>
+          <div>Cycle: 12ms</div>
         </div>
       </div>
     </div>,
