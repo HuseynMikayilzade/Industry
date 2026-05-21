@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../../lib/db';
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 
 const CustomTooltip = ({ active, payload, label }: any) => {
   if (active && payload && payload.length) {
@@ -27,11 +27,9 @@ export function TrendCharts() {
   })) : [];
 
   return (
-    <div className="glass-card rounded-2xl p-5 h-64 flex flex-col">
-      <h2 className="text-xs font-semibold text-cyan-400 mb-3 uppercase tracking-widest" style={{ fontFamily: 'Rajdhani, sans-serif', textShadow: '0 0 6px rgba(0,255,255,0.3)' }}>
-        Trend Qrafikləri — Səviyyə · Nasos
-      </h2>
-      <div className="flex-1 w-full">
+    <div className="bg-slate-900/70 backdrop-blur-md rounded-2xl border border-slate-700/50 p-4 shadow-lg h-full flex flex-col min-h-0">
+      <h2 className="text-sm font-semibold font-manrope text-slate-100 mb-2 shrink-0">Trend Qrafikləri (Səviyyə və Nasos)</h2>
+      <div className="flex-1 w-full text-xs min-h-0">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={data} margin={{ top: 5, right: 5, left: -25, bottom: 0 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,255,255,0.07)" vertical={false} />

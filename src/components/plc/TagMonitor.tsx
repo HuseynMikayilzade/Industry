@@ -21,11 +21,11 @@ export function TagMonitor() {
   };
 
   return (
-    <div className="glass-card rounded-2xl p-5 flex flex-col mb-6">
+    <div className="bg-slate-900/70 backdrop-blur-md rounded-2xl border border-slate-700/50 p-5 shadow-lg flex flex-col mb-4">
       <div className="flex items-center gap-2 mb-4">
-        <Cpu size={18} className="text-cyan-400" style={{ filter: 'drop-shadow(0 0 4px rgba(0,255,255,0.5))' }} />
-        <h2 className="text-base font-semibold text-cyan-400 tracking-wider" style={{ fontFamily: 'Orbitron, sans-serif', textShadow: '0 0 8px rgba(0,255,255,0.3)' }}>Tag Monitor</h2>
-        <span className="ml-auto text-[10px] text-emerald-400 uppercase tracking-wider" style={{ fontFamily: 'Rajdhani, sans-serif' }}>● Live</span>
+        <Cpu size={18} className="text-sky-400" />
+        <h2 className="text-base font-semibold font-manrope text-slate-100">Tag Monitor</h2>
+        <span className="ml-auto text-xs text-emerald-500 font-mono">● LIVE</span>
       </div>
 
       <div className="grid grid-cols-2 gap-2">

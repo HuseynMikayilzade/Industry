@@ -86,31 +86,35 @@ function Pipes() {
 
 export function DigitalTwin() {
   return (
-    <div className="glass-card rounded-2xl relative overflow-hidden h-[400px]">
-      <div className="absolute top-4 left-4 z-10 px-3 py-1.5 rounded-lg border border-[rgba(0,255,255,0.3)] bg-[rgba(0,255,255,0.08)] text-xs font-semibold text-cyan-400 tracking-wider" style={{ fontFamily: 'Rajdhani, sans-serif', textShadow: '0 0 8px rgba(0,255,255,0.4)' }}>
+    <div className="bg-slate-900/40 rounded-2xl border border-slate-700/50 relative overflow-hidden h-full flex flex-col shadow-inner">
+      <div className="absolute top-4 left-4 z-10 bg-slate-900/80 backdrop-blur-md px-3 py-1.5 rounded-lg border border-slate-700 text-xs font-semibold text-slate-300">
         3D Rəqəmsal Əkiz
       </div>
-      <Canvas camera={{ position: [5, 4, 6], fov: 45 }}>
-        <color attach="background" args={['#040810']} />
-        <ambientLight intensity={0.3} color="#002244" />
-        <directionalLight position={[10, 10, 5]} intensity={1} color="#ffffff" />
-        <pointLight position={[-5, 5, -5]} intensity={0.8} color="#00ffff" />
-        <pointLight position={[5, -2, 5]} intensity={0.4} color="#0044ff" />
-
-        <Tank />
-        <Water />
-        <Pipes />
-
-        <ContactShadows position={[0, -0.1, 0]} opacity={0.3} scale={10} blur={2} far={4} color="#000033" />
-        <Environment preset="city" />
-        <OrbitControls
-          enablePan={false}
-          minPolarAngle={Math.PI / 4}
-          maxPolarAngle={Math.PI / 2}
-          minDistance={4}
-          maxDistance={10}
-        />
-      </Canvas>
+      <div className="flex-1 min-h-0">
+        <Canvas camera={{ position: [6, 5, 8], fov: 45 }}>
+          <color attach="background" args={['#050812']} />
+          <ambientLight intensity={0.5} />
+          <directionalLight position={[10, 10, 5]} intensity={1} />
+          <pointLight position={[-10, -10, -10]} intensity={0.5} />
+          
+          <group position={[0, -1.5, 0]}>
+            <Tank />
+            <Water />
+            <Pipes />
+          </group>
+          
+          <ContactShadows position={[0, -1.6, 0]} opacity={0.4} scale={10} blur={2} far={4} />
+          <Environment preset="city" />
+          <OrbitControls 
+            enablePan={false} 
+            minPolarAngle={Math.PI / 6} 
+            maxPolarAngle={Math.PI / 2 - 0.1} 
+            minDistance={4} 
+            maxDistance={15} 
+            target={[0, 0.5, 0]}
+          />
+        </Canvas>
+      </div>
     </div>
   );
 }

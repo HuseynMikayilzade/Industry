@@ -5,11 +5,6 @@ import { cn } from '../../lib/utils';
 export function LadderEditor() {
   const { tags } = useStore();
 
-  const getPowerStyle = (powered: boolean) =>
-    powered
-      ? { background: '#10b981', boxShadow: '0 0 8px rgba(16,185,129,0.8)' }
-      : { background: 'rgba(255,255,255,0.08)' };
-
   const getLineClass = (powered: boolean) =>
     powered ? 'bg-emerald-400 shadow-[0_0_4px_rgba(52,211,153,0.7)]' : 'bg-white/10';
 
@@ -17,11 +12,11 @@ export function LadderEditor() {
     powered ? 'text-emerald-400' : 'text-slate-500';
 
   return (
-    <div className="glass-card rounded-2xl p-5 flex-1 flex flex-col">
-      <div className="flex items-center gap-2 mb-5">
-        <GitMerge size={18} className="text-cyan-400" style={{ filter: 'drop-shadow(0 0 4px rgba(0,255,255,0.5))' }} />
-        <h2 className="text-base font-semibold text-cyan-400 tracking-wider" style={{ fontFamily: 'Orbitron, sans-serif', textShadow: '0 0 8px rgba(0,255,255,0.3)' }}>Ladder Məntiqi</h2>
-        <span className="ml-auto text-[10px] text-cyan-400/60 uppercase tracking-wider" style={{ fontFamily: 'Rajdhani, sans-serif' }}>IEC 61131-3</span>
+    <div className="bg-slate-900/70 backdrop-blur-md rounded-2xl border border-slate-700/50 p-5 shadow-lg flex-1 flex flex-col min-h-0">
+      <div className="flex items-center gap-2 mb-4 shrink-0">
+        <GitMerge size={18} className="text-sky-400" />
+        <h2 className="text-base font-semibold font-manrope text-slate-100">Ladder Məntiqi</h2>
+        <span className="ml-auto text-xs text-slate-400 font-mono">IEC 61131-3</span>
       </div>
 
       <div className="flex-1 overflow-x-auto overflow-y-hidden">

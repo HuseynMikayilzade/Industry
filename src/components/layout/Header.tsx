@@ -14,78 +14,76 @@ export function Header() {
   }, []);
 
   return (
-    <header className="flex items-center justify-between px-6 py-4 glass-card border-b border-[rgba(0,255,255,0.2)]" style={{ borderRadius: 0 }}>
+    <header className="h-[72px] shrink-0 sticky top-0 z-50 flex items-center justify-between px-6 bg-slate-900/80 backdrop-blur-xl border-b border-sky-900/50 shadow-md">
+      {/* Left: Branding */}
       <div className="flex items-center gap-4">
-        <div className="flex items-center justify-center w-10 h-10 rounded-xl border border-[rgba(0,255,255,0.3)] bg-[rgba(0,255,255,0.08)] text-cyan-400 shadow-[0_0_12px_rgba(0,255,255,0.3)]">
-          <Activity size={22} />
+        <div className="flex items-center justify-center w-12 h-12 rounded-xl bg-gradient-to-br from-sky-500/20 to-blue-600/20 text-sky-400 border border-sky-500/30 shadow-[0_0_15px_rgba(14,165,233,0.15)]">
+          <Activity size={24} />
         </div>
-        <div>
-          <h1 className="text-lg font-bold text-cyan-400 tracking-wider" style={{ fontFamily: 'Orbitron, sans-serif', textShadow: '0 0 10px rgba(0,255,255,0.4)' }}>
-            S7-1200 Pro-İnteqrasiya Simulyatoru
-          </h1>
-          <p className="text-xs text-slate-400 tracking-wide" style={{ fontFamily: 'Rajdhani, sans-serif' }}>
-            Su Anbarının Səviyyə Tənzimlənməsi və Uzaqdan Nəzarət Paneli
-          </p>
+        <div className="flex flex-col justify-center">
+          <h1 className="text-xl font-bold font-manrope text-slate-100 tracking-wide">S7-1200 SIMULATOR</h1>
+          <p className="text-xs text-sky-400/80 font-inter font-medium uppercase tracking-widest">Control Room Panel</p>
         </div>
       </div>
 
-      <div className="flex items-center gap-5">
-        <div className="flex items-center gap-2">
-          <Cpu size={14} className={isRunning ? "text-emerald-400" : "text-amber-400"} style={{ filter: isRunning ? 'drop-shadow(0 0 4px rgba(16,185,129,0.7))' : 'drop-shadow(0 0 4px rgba(245,158,11,0.7))' }} />
-          <span className="text-xs font-medium text-slate-400" style={{ fontFamily: 'Rajdhani, sans-serif' }}>PLC</span>
-          <span className={cn(
-            "text-[10px] font-bold px-2 py-0.5 rounded tracking-widest",
-            isRunning
-              ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/40 shadow-[0_0_8px_rgba(16,185,129,0.4)]"
-              : "bg-amber-500/10 text-amber-400 border border-amber-500/40 shadow-[0_0_8px_rgba(245,158,11,0.4)]"
-          )} style={{ fontFamily: 'Rajdhani, sans-serif' }}>
-            {isRunning ? 'RUNNING' : 'STOPPED'}
-          </span>
+      {/* Center: Status Flags */}
+      <div className="hidden md:flex items-center gap-8 bg-slate-950/50 px-6 py-2 rounded-lg border border-slate-800">
+        <div className="flex items-center gap-3">
+          <div className="flex flex-col">
+            <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">PLC State</span>
+            <span className={cn(
+              "text-sm font-bold font-mono tracking-wide",
+              isRunning ? "text-emerald-400" : "text-amber-400"
+            )}>
+              {isRunning ? 'RUN' : 'STOP'}
+            </span>
+          </div>
+          <Cpu size={24} className={isRunning ? "text-emerald-500 opacity-80" : "text-amber-500 opacity-80"} />
         </div>
 
-        <div className="h-5 w-px bg-[rgba(0,255,255,0.15)]"></div>
+        <div className="h-8 w-px bg-slate-800"></div>
 
-        <div className="flex items-center gap-2">
-          <Server size={14} className={connected ? "text-emerald-400" : "text-slate-500"} style={{ filter: connected ? 'drop-shadow(0 0 4px rgba(16,185,129,0.7))' : 'none' }} />
-          <span className="text-xs font-medium text-slate-400" style={{ fontFamily: 'Rajdhani, sans-serif' }}>OPC UA</span>
-          <span className={cn(
-            "text-[10px] font-bold px-2 py-0.5 rounded tracking-widest",
-            connected
-              ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/40 shadow-[0_0_8px_rgba(16,185,129,0.4)]"
-              : "bg-slate-800 text-slate-500 border border-slate-700"
-          )} style={{ fontFamily: 'Rajdhani, sans-serif' }}>
-            {connected ? 'ONLINE' : 'OFFLINE'}
-          </span>
+        <div className="flex items-center gap-3">
+          <div className="flex flex-col">
+            <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Gateway</span>
+            <span className={cn(
+              "text-sm font-bold font-mono tracking-wide",
+              connected ? "text-emerald-400" : "text-slate-500"
+            )}>
+              {connected ? 'ONLINE' : 'OFFLINE'}
+            </span>
+          </div>
+          <Server size={24} className={connected ? "text-emerald-500 opacity-80" : "text-slate-600 opacity-80"} />
+        </div>
+      </div>
+
+      {/* Right: Metrics & Toggles */}
+      <div className="flex items-center gap-6">
+        <div className="hidden lg:flex items-center gap-3 text-slate-300">
+          <Wifi size={18} className={connected ? "text-sky-400" : "text-slate-600"} />
+          <span className="text-sm font-medium font-mono text-sky-100">42 ms</span>
         </div>
 
-        <div className="h-5 w-px bg-[rgba(0,255,255,0.15)]"></div>
+        <div className="h-8 w-px bg-slate-800 hidden lg:block"></div>
 
-        <div className="flex items-center gap-2">
-          <Wifi size={14} className={connected ? "text-cyan-400" : "text-slate-500"} style={{ filter: connected ? 'drop-shadow(0 0 4px rgba(0,255,255,0.6))' : 'none' }} />
-          <span className="text-sm font-medium text-cyan-300/80" style={{ fontFamily: 'Share Tech Mono, monospace' }}>42 ms</span>
-        </div>
-
-        <div className="h-5 w-px bg-[rgba(0,255,255,0.15)]"></div>
-
-        <div className="flex items-center gap-2 text-slate-300">
-          <Clock size={14} className="text-cyan-400/60" />
-          <span className="text-sm font-medium text-slate-300" style={{ fontFamily: 'Share Tech Mono, monospace' }}>
+        <div className="flex items-center gap-3 text-slate-300">
+          <Clock size={18} className="text-slate-400" />
+          <span className="text-base font-bold font-mono text-slate-100">
             {time.toLocaleTimeString('az-AZ', { hour12: false })}
           </span>
         </div>
 
-        <button
+        <button 
           onClick={() => setConnected(!connected)}
           className={cn(
-            "flex items-center gap-2 px-4 py-1.5 rounded-lg text-xs font-semibold tracking-wider transition-all duration-200",
-            connected
-              ? "bg-[rgba(0,255,255,0.08)] text-cyan-400 border border-[rgba(0,255,255,0.3)] hover:shadow-[0_0_12px_rgba(0,255,255,0.3)]"
-              : "bg-emerald-500/10 text-emerald-400 border border-emerald-500/40 hover:shadow-[0_0_12px_rgba(16,185,129,0.4)]"
+            "ml-2 flex items-center justify-center w-10 h-10 rounded-lg transition-all duration-300 shadow-lg border",
+            connected 
+              ? "bg-slate-800 border-slate-700 text-slate-400 hover:bg-slate-700 hover:text-white" 
+              : "bg-emerald-500/20 border-emerald-500/50 text-emerald-400 hover:bg-emerald-500/30 hover:shadow-[0_0_15px_rgba(16,185,129,0.3)]"
           )}
-          style={{ fontFamily: 'Rajdhani, sans-serif' }}
+          title={connected ? 'Disconnect' : 'Connect'}
         >
-          <Radio size={14} />
-          {connected ? 'AYRILS' : 'QOŞUL'}
+          <Radio size={18} />
         </button>
       </div>
     </header>
