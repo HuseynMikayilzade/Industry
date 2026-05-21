@@ -1,6 +1,7 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Header } from './components/layout/Header';
 import { Footer } from './components/layout/Footer';
+import { MobileNav } from './components/layout/MobileNav';
 import { PIDCard } from './components/control/PIDCard';
 import { ProcessCard } from './components/control/ProcessCard';
 import { AnalyticsCard } from './components/control/AnalyticsCard';
@@ -14,9 +15,12 @@ import { TagMonitor } from './components/plc/TagMonitor';
 import { AlarmPanel } from './components/layout/AlarmPanel';
 import { useStore } from './store/useStore';
 import { db } from './lib/db';
+import { cn } from './lib/utils';
+import { AlertTriangle } from 'lucide-react';
 
 function App() {
-  const { stepSimulation, isRunning } = useStore();
+  const { stepSimulation, isRunning, tags } = useStore();
+  const [activeTab, setActiveTab] = useState('overview');
 
   // Main simulation loop (Runs 10 times per second)
   useEffect(() => {
@@ -45,52 +49,80 @@ function App() {
     return () => clearInterval(interval);
   }, [isRunning]);
 
+  // Mobile Sticky Alarm Banner (Visible across all tabs if alarm is active)
+  const hasAlarms = tags.ALARM_HIGH || tags.ALARM_LOW;
+
   return (
-    <div className="h-screen w-screen overflow-hidden flex flex-col bg-[#0b1120]">
+    <div className="h-[100dvh] w-screen overflow-hidden flex flex-col bg-[#0b1120] relative pb-[70px] xl:pb-0">
       {/* Subtle background grid */}
       <div className="absolute inset-0 z-0 bg-[linear-gradient(to_right,#1e293b_1px,transparent_1px),linear-gradient(to_bottom,#1e293b_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] opacity-20 pointer-events-none"></div>
 
       <Header />
 
+      {/* Sticky Mobile Alarm Banner */}
+      {hasAlarms && (
+        <div className="xl:hidden z-40 bg-red-500/20 border-y border-red-500/50 backdrop-blur-md p-2 flex items-center justify-center gap-2 animate-pulse shrink-0 shadow-lg shadow-red-500/10">
+          <AlertTriangle size={18} className="text-red-500" />
+          <span className="text-red-400 font-bold text-sm uppercase tracking-wider font-mono">
+            {tags.ALARM_HIGH ? 'YÜKSƏK SƏVİYYƏ XƏBƏRDARLIĞI' : 'AŞAĞI SƏVİYYƏ XƏBƏRDARLIĞI'}
+          </span>
+        </div>
+      )}
+
       {/* Main Dashboard Area */}
-      <main className="flex-1 min-h-0 w-full max-w-[1920px] mx-auto p-4 z-10 grid grid-cols-1 xl:grid-cols-[320px_1fr_340px] gap-4">
+      <main className="flex-1 min-h-0 w-full max-w-[1920px] mx-auto p-2 sm:p-4 z-10 grid grid-cols-1 xl:grid-cols-[320px_1fr_340px] gap-4 overflow-y-auto xl:overflow-hidden">
         
         {/* Left Column - Control Station */}
-        <div className="flex flex-col gap-4 overflow-y-auto pr-2 custom-scrollbar min-h-0">
-          <div className="shrink-0"><PIDCard /></div>
-          <div className="shrink-0"><ProcessCard /></div>
-          <div className="shrink-0"><AnalyticsCard /></div>
-          <div className="shrink-0"><HistorianCard /></div>
-          <div className="shrink-0"><EventConsole /></div>
+        <div className={cn(
+          "flex flex-col gap-4 xl:overflow-y-auto xl:pr-2 custom-scrollbar min-h-0",
+          !['control', 'system'].includes(activeTab) && "max-xl:hidden"
+        )}>
+          <div className={cn("shrink-0", activeTab !== 'control' && "max-xl:hidden")}><PIDCard /></div>
+          <div className={cn("shrink-0", activeTab !== 'control' && "max-xl:hidden")}><ProcessCard /></div>
+          <div className={cn("shrink-0", activeTab !== 'control' && "max-xl:hidden")}><AnalyticsCard /></div>
+          <div className={cn("shrink-0", activeTab !== 'system' && "max-xl:hidden")}><HistorianCard /></div>
+          <div className={cn("shrink-0", activeTab !== 'system' && "max-xl:hidden")}><EventConsole /></div>
         </div>
 
         {/* Center Column - Digital Twin & HMI */}
-        <div className="flex flex-col gap-4 overflow-y-auto pr-2 custom-scrollbar min-h-0">
-          <div className="flex-[0_0_50%] min-h-[300px] shrink-0">
+        <div className={cn(
+          "flex flex-col gap-4 xl:overflow-y-auto xl:pr-2 custom-scrollbar min-h-0",
+          activeTab !== 'overview' && "max-xl:hidden"
+        )}>
+          <div className="xl:flex-[0_0_50%] min-h-[300px] shrink-0">
             <DigitalTwin />
           </div>
-          <div className="flex-[0_0_25%] min-h-[240px] shrink-0">
+          <div className="xl:flex-[0_0_25%] min-h-[240px] shrink-0">
             <WinCCPanel />
           </div>
-          <div className="flex-[1_1_25%] min-h-[200px] shrink-0">
+          <div className="xl:flex-[1_1_25%] min-h-[300px] shrink-0">
             <TrendCharts />
           </div>
         </div>
 
         {/* Right Column - PLC & Logic */}
-        <div className="flex flex-col gap-4 overflow-y-auto pr-2 custom-scrollbar min-h-0 relative">
-          <div className="shrink-0"><TagMonitor /></div>
-          <div className="flex-1 min-h-[300px] shrink-0 flex flex-col">
+        <div className={cn(
+          "flex flex-col gap-4 xl:overflow-y-auto xl:pr-2 custom-scrollbar min-h-0 relative",
+          !['logic', 'system'].includes(activeTab) && "max-xl:hidden"
+        )}>
+          <div className={cn("shrink-0", activeTab !== 'logic' && "max-xl:hidden")}><TagMonitor /></div>
+          <div className={cn("xl:flex-1 min-h-[300px] shrink-0 flex flex-col", activeTab !== 'logic' && "max-xl:hidden")}>
             <LadderEditor />
           </div>
-          <div className="shrink-0">
+          <div className={cn("shrink-0", activeTab !== 'system' && "max-xl:hidden")}>
             <AlarmPanel />
           </div>
         </div>
 
       </main>
 
-      <Footer />
+      {/* Desktop Footer */}
+      <div className="hidden xl:block">
+        <Footer />
+      </div>
+
+      {/* Mobile Navigation */}
+      <MobileNav activeTab={activeTab} setActiveTab={setActiveTab} />
     </div>
   );
 }
