@@ -1,4 +1,4 @@
-import React from 'react';
+
 import { LayoutDashboard, Sliders, Cpu, AlertTriangle } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { useStore } from '../../store/useStore';
