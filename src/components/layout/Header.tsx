@@ -16,13 +16,13 @@ export function Header() {
   return (
     <header className="h-[72px] shrink-0 sticky top-0 z-50 flex items-center justify-between px-6 bg-slate-900/80 backdrop-blur-xl border-b border-sky-900/50 shadow-md">
       {/* Left: Branding */}
-      <div className="flex items-center gap-4">
-        <div className="flex items-center justify-center w-12 h-12 rounded-xl bg-gradient-to-br from-sky-500/20 to-blue-600/20 text-sky-400 border border-sky-500/30 shadow-[0_0_15px_rgba(14,165,233,0.15)]">
-          <Activity size={24} />
+      <div className="flex items-center gap-2 sm:gap-4">
+        <div className="flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-sky-500/20 to-blue-600/20 text-sky-400 border border-sky-500/30 shadow-[0_0_15px_rgba(14,165,233,0.15)] shrink-0">
+          <Activity size={20} className="sm:w-6 sm:h-6" />
         </div>
         <div className="flex flex-col justify-center">
-          <h1 className="text-xl font-bold font-manrope text-slate-100 tracking-wide">S7-1200 SIMULATOR</h1>
-          <p className="text-xs text-sky-400/80 font-inter font-medium uppercase tracking-widest">Control Room Panel</p>
+          <h1 className="text-sm sm:text-xl font-bold font-manrope text-slate-100 tracking-wide leading-tight">S7-1200 SIMULATOR</h1>
+          <p className="hidden sm:block text-xs text-sky-400/80 font-inter font-medium uppercase tracking-widest">Control Room Panel</p>
         </div>
       </div>
 
