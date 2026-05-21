@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { createPortal } from 'react-dom';
-import { GitMerge, Maximize2, Minimize2, X, ZoomIn, ZoomOut, RefreshCw, Activity } from 'lucide-react';
+import { GitMerge, Maximize2, X, ZoomIn, ZoomOut, RefreshCw, Activity } from 'lucide-react';
 import { useStore } from '../../store/useStore';
 import { cn } from '../../lib/utils';
 
