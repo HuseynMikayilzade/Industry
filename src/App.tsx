@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Header } from './components/layout/Header';
+import { Footer } from './components/layout/Footer';
 import { PIDCard } from './components/control/PIDCard';
 import { ProcessCard } from './components/control/ProcessCard';
 import { AnalyticsCard } from './components/control/AnalyticsCard';
@@ -45,43 +46,51 @@ function App() {
   }, [isRunning]);
 
   return (
-    <div className="min-h-screen flex flex-col relative">
-      {/* Background patterns */}
+    <div className="h-screen w-screen overflow-hidden flex flex-col bg-[#0b1120]">
+      {/* Subtle background grid */}
       <div className="absolute inset-0 z-0 bg-[linear-gradient(to_right,#1e293b_1px,transparent_1px),linear-gradient(to_bottom,#1e293b_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] opacity-20 pointer-events-none"></div>
-      
-      {/* Header */}
-      <div className="z-10 relative">
-        <Header />
-      </div>
 
-      {/* Main Dashboard Layout */}
-      <main className="flex-1 p-6 grid grid-cols-12 gap-6 z-10 relative max-w-[1920px] mx-auto w-full">
+      <Header />
+
+      {/* Main Dashboard Area */}
+      <main className="flex-1 min-h-0 w-full max-w-[1920px] mx-auto p-4 z-10 grid grid-cols-1 xl:grid-cols-[320px_1fr_340px] gap-4">
         
         {/* Left Column - Control Station */}
-        <div className="col-span-12 lg:col-span-3 flex flex-col gap-6">
-          <PIDCard />
-          <ProcessCard />
-          <AnalyticsCard />
-          <HistorianCard />
-          <EventConsole />
+        <div className="flex flex-col gap-4 overflow-y-auto pr-2 custom-scrollbar min-h-0">
+          <div className="shrink-0"><PIDCard /></div>
+          <div className="shrink-0"><ProcessCard /></div>
+          <div className="shrink-0"><AnalyticsCard /></div>
+          <div className="shrink-0"><HistorianCard /></div>
+          <div className="shrink-0"><EventConsole /></div>
         </div>
 
         {/* Center Column - Digital Twin & HMI */}
-        <div className="col-span-12 lg:col-span-6 flex flex-col gap-6">
-          <DigitalTwin />
-          <WinCCPanel />
-          <TrendCharts />
+        <div className="flex flex-col gap-4 overflow-y-auto pr-2 custom-scrollbar min-h-0">
+          <div className="flex-[0_0_50%] min-h-[300px] shrink-0">
+            <DigitalTwin />
+          </div>
+          <div className="flex-[0_0_25%] min-h-[240px] shrink-0">
+            <WinCCPanel />
+          </div>
+          <div className="flex-[1_1_25%] min-h-[200px] shrink-0">
+            <TrendCharts />
+          </div>
         </div>
 
         {/* Right Column - PLC & Logic */}
-        <div className="col-span-12 lg:col-span-3 flex flex-col gap-6">
-          <TagMonitor />
-          <LadderEditor />
+        <div className="flex flex-col gap-4 overflow-y-auto pr-2 custom-scrollbar min-h-0 relative">
+          <div className="shrink-0"><TagMonitor /></div>
+          <div className="flex-1 min-h-[300px] shrink-0 flex flex-col">
+            <LadderEditor />
+          </div>
+          <div className="shrink-0">
+            <AlarmPanel />
+          </div>
         </div>
 
       </main>
 
-      <AlarmPanel />
+      <Footer />
     </div>
   );
 }

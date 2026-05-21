@@ -13,7 +13,6 @@ export function AlarmPanel() {
 
   const [isVisible, setIsVisible] = useState(false);
 
-  // Auto-generate alarms based on tags
   useEffect(() => {
     const checkAlarms = async () => {
       if (tags.ALARM_HIGH) {
@@ -61,20 +60,20 @@ export function AlarmPanel() {
   if (!isVisible || !unacknowledgedAlarms?.length) return null;
 
   return (
-    <div className="fixed bottom-6 right-6 z-50 w-80 bg-slate-900 border border-slate-700 rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.5)] overflow-hidden animate-in slide-in-from-bottom-5">
+    <div className="w-full bg-slate-900/90 backdrop-blur-md border border-rose-500/50 rounded-xl shadow-lg overflow-hidden animate-in fade-in sticky bottom-0 z-40 mt-auto">
       <div className="bg-rose-500/20 px-4 py-3 flex items-center justify-between border-b border-rose-500/30">
         <div className="flex items-center gap-2 text-rose-400">
           <AlertTriangle size={18} className="animate-pulse" />
           <span className="font-semibold font-manrope">Aktiv Alarmlar ({unacknowledgedAlarms.length})</span>
         </div>
-        <button onClick={() => setIsVisible(false)} className="text-slate-400 hover:text-white">
+        <button onClick={() => setIsVisible(false)} className="text-slate-400 hover:text-white transition-colors">
           <X size={16} />
         </button>
       </div>
       
-      <div className="max-h-48 overflow-y-auto p-2 space-y-2">
+      <div className="max-h-40 overflow-y-auto p-2 space-y-2 custom-scrollbar">
         {unacknowledgedAlarms.map(alarm => (
-          <div key={alarm.id} className="bg-slate-800/50 p-2 rounded border border-slate-700 text-sm">
+          <div key={alarm.id} className="bg-slate-800/80 p-2.5 rounded border border-slate-700 text-sm shadow-sm">
             <div className={cn("font-medium", alarm.type === 'HIGH' ? "text-rose-400" : "text-amber-400")}>
               {alarm.message}
             </div>
@@ -85,12 +84,12 @@ export function AlarmPanel() {
         ))}
       </div>
 
-      <div className="p-2 border-t border-slate-800 bg-slate-900/50">
+      <div className="p-2 border-t border-slate-800 bg-slate-950/50">
         <button 
           onClick={acknowledgeAll}
-          className="w-full py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium rounded text-sm transition-colors"
+          className="w-full py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium rounded text-sm transition-colors border border-slate-700"
         >
-          Hamısını Təsdiqlə (Acknowledge)
+          Hamısını Təsdiqlə
         </button>
       </div>
     </div>

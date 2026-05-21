@@ -6,57 +6,60 @@ export function ProcessCard() {
   const { isRunning, drainRate, toggleSimulation, resetSimulation, setDrainRate } = useStore();
 
   return (
-    <div className="bg-slate-900/70 backdrop-blur-md rounded-2xl border border-slate-700/50 p-5 shadow-lg">
-      <div className="flex items-center gap-2 text-sky-400 mb-4">
-        <Droplets size={20} />
-        <h2 className="text-lg font-semibold font-manrope text-slate-100">Proses İdarəsi</h2>
+    <div className="glass-card rounded-2xl p-5">
+      <div className="flex items-center gap-2 mb-4">
+        <Droplets size={18} className="text-cyan-400" style={{ filter: 'drop-shadow(0 0 4px rgba(0,255,255,0.5))' }} />
+        <h2 className="text-base font-semibold text-cyan-400 tracking-wider" style={{ fontFamily: 'Orbitron, sans-serif', textShadow: '0 0 8px rgba(0,255,255,0.3)' }}>Proses İdarəsi</h2>
       </div>
 
-      <div className="space-y-6">
+      <div className="space-y-5">
         <div>
           <div className="flex items-center justify-between mb-2">
-            <label className="text-xs font-medium text-slate-400">Çıxış Klapanı (Drain Rate)</label>
-            <span className="text-sm font-mono font-medium text-sky-400">{drainRate}%</span>
+            <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider" style={{ fontFamily: 'Rajdhani, sans-serif' }}>
+              Çıxış Klapanı (Drain Rate)
+            </label>
+            <span className="text-sm font-medium text-cyan-400" style={{ fontFamily: 'Share Tech Mono, monospace', textShadow: '0 0 6px rgba(0,255,255,0.4)' }}>
+              {drainRate}%
+            </span>
           </div>
-          <input 
-            type="range" 
-            min="0" 
-            max="100" 
-            value={drainRate}
-            onChange={(e) => setDrainRate(Number(e.target.value))}
-            className="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-sky-500"
-          />
+          <div className="relative">
+            <input
+              type="range"
+              min="0"
+              max="100"
+              value={drainRate}
+              onChange={(e) => setDrainRate(Number(e.target.value))}
+              className="w-full h-1.5 rounded-lg appearance-none cursor-pointer"
+              style={{ background: `linear-gradient(to right, #00ffff ${drainRate}%, rgba(255,255,255,0.1) ${drainRate}%)` }}
+            />
+          </div>
         </div>
 
         <div className="grid grid-cols-2 gap-3">
           <button
             onClick={toggleSimulation}
             className={cn(
-              "flex items-center justify-center gap-2 py-2.5 rounded-xl font-medium transition-all duration-200",
-              isRunning 
-                ? "bg-amber-500/20 text-amber-500 hover:bg-amber-500/30 border border-amber-500/30" 
-                : "bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/30 border border-emerald-500/30"
+              "flex items-center justify-center gap-2 py-2.5 rounded-xl font-semibold text-sm tracking-wider transition-all duration-200",
+              isRunning
+                ? "bg-red-500/10 text-red-400 border border-red-500/40 hover:shadow-[0_0_12px_rgba(239,68,68,0.4)]"
+                : "bg-emerald-500/10 text-emerald-400 border border-emerald-500/40 hover:shadow-[0_0_12px_rgba(16,185,129,0.4)]"
             )}
+            style={{ fontFamily: 'Rajdhani, sans-serif' }}
           >
             {isRunning ? (
-              <>
-                <Square size={18} fill="currentColor" />
-                <span>Dayandır</span>
-              </>
+              <><Square size={16} fill="currentColor" /><span>DAYANDYR</span></>
             ) : (
-              <>
-                <Play size={18} fill="currentColor" />
-                <span>Başlat</span>
-              </>
+              <><Play size={16} fill="currentColor" /><span>BAŞLAT</span></>
             )}
           </button>
-          
+
           <button
             onClick={resetSimulation}
-            className="flex items-center justify-center gap-2 py-2.5 rounded-xl font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700 transition-all duration-200"
+            className="flex items-center justify-center gap-2 py-2.5 rounded-xl font-semibold text-sm tracking-wider bg-[rgba(0,255,255,0.05)] text-slate-400 border border-[rgba(0,255,255,0.15)] hover:text-cyan-400 hover:border-[rgba(0,255,255,0.3)] hover:shadow-[0_0_8px_rgba(0,255,255,0.2)] transition-all duration-200"
+            style={{ fontFamily: 'Rajdhani, sans-serif' }}
           >
-            <RotateCcw size={18} />
-            <span>Sıfırla</span>
+            <RotateCcw size={16} />
+            <span>SIFIRLA</span>
           </button>
         </div>
       </div>

@@ -1,19 +1,31 @@
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&family=Inter:wght@300;400;500;600;700&display=swap');
+
 @import "tailwindcss";
 
 @theme {
-  --font-manrope: "Manrope", sans-serif;
   --font-inter: "Inter", sans-serif;
-  --font-ibm: "IBM Plex Sans", sans-serif;
-  --font-mono: "JetBrains Mono", monospace;
+  --font-orbitron: "Orbitron", sans-serif;
+  --font-rajdhani: "Rajdhani", sans-serif;
+  --font-mono-tech: "Share Tech Mono", monospace;
+  --font-mono: "Share Tech Mono", monospace;
+}
 
-  --color-slate-900: #0f172a;
-  --color-slate-950: #0b1120;
+:root {
+  --cyan-neon: #00ffff;
+  --cyan-glow: rgba(0, 255, 255, 0.4);
+  --cyan-glow-soft: rgba(0, 255, 255, 0.15);
+  --glass-bg: rgba(15, 23, 42, 0.4);
+  --glass-border: rgba(0, 255, 255, 0.3);
+  --bg-deep: #04060b;
+  --green-status: #10b981;
+  --red-status: #ef4444;
+  --amber-status: #f59e0b;
 }
 
 @layer base {
   body {
-    background-color: var(--color-slate-950);
-    color: var(--color-slate-200);
+    background-color: var(--bg-deep);
+    color: #e0e7ff;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     font-family: var(--font-inter);
@@ -21,18 +33,61 @@
   }
 }
 
+@layer utilities {
+  .glass-card {
+    background-color: rgba(15, 23, 42, 0.8);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(51, 65, 85, 0.5);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  }
+
+  .neon-border {
+    border: 1px solid var(--cyan-neon);
+    box-shadow: 0 0 10px var(--cyan-glow), inset 0 0 10px rgba(0, 255, 255, 0.05);
+  }
+
+  .neon-text {
+    color: var(--cyan-neon);
+    text-shadow: 0 0 10px var(--cyan-glow);
+  }
+
+  .status-green {
+    background: var(--green-status);
+    box-shadow: 0 0 12px rgba(16, 185, 129, 0.7);
+  }
+
+  .status-red {
+    background: var(--red-status);
+    box-shadow: 0 0 12px rgba(239, 68, 68, 0.7);
+  }
+
+  .status-amber {
+    background: var(--amber-status);
+    box-shadow: 0 0 12px rgba(245, 158, 11, 0.7);
+  }
+}
+
 /* Custom Scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 4px;
+  height: 4px;
 }
 ::-webkit-scrollbar-track {
-  background: rgba(15, 23, 42, 0.5);
+  background: rgba(4, 6, 11, 0.8);
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.2);
-  border-radius: 4px;
+  background: rgba(0, 255, 255, 0.2);
+  border-radius: 2px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.4);
+  background: rgba(0, 255, 255, 0.4);
+}
+
+/* Range input accent */
+input[type="range"] {
+  accent-color: #00ffff;
+}
+input[type="range"]::-webkit-slider-thumb {
+  box-shadow: 0 0 6px rgba(0, 255, 255, 0.6);
 }

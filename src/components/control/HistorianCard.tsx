@@ -12,7 +12,7 @@ export function HistorianCard() {
     const allRecords = await db.historian.orderBy('timestamp').toArray();
     const csvContent = [
       "ID,Tarix,Səviyyə(%),Hədəf(%),Nasos(%),Çıxış(%)",
-      ...allRecords.map(r => 
+      ...allRecords.map(r =>
         `${r.id},${new Date(r.timestamp).toISOString()},${r.level.toFixed(2)},${r.setpoint},${r.pumpPWM.toFixed(2)},${r.drainRate}`
       )
     ].join("\n");
@@ -36,53 +36,61 @@ export function HistorianCard() {
   };
 
   return (
-    <div className="bg-slate-900/70 backdrop-blur-md rounded-2xl border border-slate-700/50 p-5 shadow-lg flex flex-col h-64">
+    <div className="glass-card rounded-2xl p-5 flex flex-col h-64">
       <div className="flex items-center justify-between mb-4">
-        <div className="flex items-center gap-2 text-sky-400">
-          <Database size={20} />
-          <h2 className="text-lg font-semibold font-manrope text-slate-100">Məlumat Arxivi</h2>
+        <div className="flex items-center gap-2">
+          <Database size={18} className="text-cyan-400" style={{ filter: 'drop-shadow(0 0 4px rgba(0,255,255,0.5))' }} />
+          <h2 className="text-base font-semibold text-cyan-400 tracking-wider" style={{ fontFamily: 'Orbitron, sans-serif', textShadow: '0 0 8px rgba(0,255,255,0.3)' }}>Məlumat Arxivi</h2>
         </div>
         <div className="flex items-center gap-2">
-          <button 
+          <button
             onClick={handleExport}
             disabled={isExporting}
-            className="p-1.5 rounded-lg bg-slate-800 text-slate-400 hover:text-emerald-400 hover:bg-slate-700 transition-colors"
+            className="p-1.5 rounded-lg bg-[rgba(0,255,255,0.05)] text-slate-400 border border-[rgba(0,255,255,0.15)] hover:text-emerald-400 hover:border-emerald-500/40 hover:shadow-[0_0_8px_rgba(16,185,129,0.3)] transition-all"
             title="CSV İxrac Et"
           >
-            <Download size={16} />
+            <Download size={14} />
           </button>
-          <button 
+          <button
             onClick={handleClear}
-            className="p-1.5 rounded-lg bg-slate-800 text-slate-400 hover:text-rose-400 hover:bg-slate-700 transition-colors"
+            className="p-1.5 rounded-lg bg-[rgba(0,255,255,0.05)] text-slate-400 border border-[rgba(0,255,255,0.15)] hover:text-red-400 hover:border-red-500/40 hover:shadow-[0_0_8px_rgba(239,68,68,0.3)] transition-all"
             title="Arxivi Təmizlə"
           >
-            <Trash2 size={16} />
+            <Trash2 size={14} />
           </button>
         </div>
       </div>
 
-      <div className="flex-1 overflow-auto rounded-xl border border-slate-700/50 bg-slate-950/50">
-        <table className="w-full text-left text-xs text-slate-400">
-          <thead className="text-xs text-slate-300 bg-slate-800/80 sticky top-0">
+      <div className="flex-1 overflow-auto rounded-xl border border-[rgba(0,255,255,0.1)] bg-[rgba(0,0,0,0.3)]">
+        <table className="w-full text-left">
+          <thead className="sticky top-0 bg-[rgba(0,255,255,0.05)] border-b border-[rgba(0,255,255,0.1)]">
             <tr>
-              <th className="px-3 py-2 font-medium">Vaxt</th>
-              <th className="px-3 py-2 font-medium">Səviyyə</th>
-              <th className="px-3 py-2 font-medium">Nasos</th>
+              {['Vaxt', 'Səviyyə', 'Nasos'].map(h => (
+                <th key={h} className="px-3 py-2 text-[10px] font-semibold text-slate-400 uppercase tracking-wider" style={{ fontFamily: 'Rajdhani, sans-serif' }}>
+                  {h}
+                </th>
+              ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-800">
+          <tbody className="divide-y divide-[rgba(0,255,255,0.05)]">
             {records?.map((record) => (
-              <tr key={record.id} className="hover:bg-slate-800/50 transition-colors">
-                <td className="px-3 py-2 font-mono">
+              <tr key={record.id} className="hover:bg-[rgba(0,255,255,0.03)] transition-colors">
+                <td className="px-3 py-1.5 text-[11px] text-slate-500" style={{ fontFamily: 'Share Tech Mono, monospace' }}>
                   {new Date(record.timestamp).toLocaleTimeString('az-AZ', { hour12: false })}
                 </td>
-                <td className="px-3 py-2 font-mono text-sky-400">{record.level.toFixed(1)}%</td>
-                <td className="px-3 py-2 font-mono text-emerald-400">{record.pumpPWM.toFixed(1)}%</td>
+                <td className="px-3 py-1.5 text-[11px] text-cyan-400" style={{ fontFamily: 'Share Tech Mono, monospace' }}>
+                  {record.level.toFixed(1)}%
+                </td>
+                <td className="px-3 py-1.5 text-[11px] text-emerald-400" style={{ fontFamily: 'Share Tech Mono, monospace' }}>
+                  {record.pumpPWM.toFixed(1)}%
+                </td>
               </tr>
             ))}
             {!records?.length && (
               <tr>
-                <td colSpan={3} className="px-3 py-4 text-center text-slate-500 italic">Məlumat yoxdur</td>
+                <td colSpan={3} className="px-3 py-4 text-center text-xs text-slate-600 italic" style={{ fontFamily: 'Rajdhani, sans-serif' }}>
+                  Məlumat yoxdur
+                </td>
               </tr>
             )}
           </tbody>
