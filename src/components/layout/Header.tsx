@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Activity, Radio, Clock, Cpu, Server, Wifi, ChevronDown, List } from 'lucide-react';
+import { Activity, Radio, Clock, Cpu, Server, Wifi, ChevronDown, List, Menu, X } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { useStore } from '../../store/useStore';
 import { Link, useLocation } from 'react-router-dom';
@@ -9,6 +9,7 @@ export function Header() {
   const [time, setTime] = useState(new Date());
   const [connected, setConnected] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const isRunning = useStore(state => state.isRunning);
   const location = useLocation();
 
@@ -20,7 +21,16 @@ export function Header() {
   return (
     <header className="h-[72px] shrink-0 sticky top-0 z-50 flex items-center justify-between px-6 bg-slate-900/80 backdrop-blur-xl border-b border-sky-900/50 shadow-md">
       {/* Left: Branding & Navigation */}
-      <div className="flex items-center gap-6">
+      <div className="flex items-center gap-4 sm:gap-6">
+        {/* Mobile hamburger */}
+        <button
+          onClick={() => setMobileNavOpen(true)}
+          className="md:hidden flex items-center justify-center w-10 h-10 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 hover:text-white hover:bg-slate-700 transition-colors shrink-0"
+          aria-label="Menyu"
+        >
+          <Menu size={20} />
+        </button>
+
         <div className="flex items-center gap-2 sm:gap-4">
           <div className="flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-sky-500/20 to-blue-600/20 text-sky-400 border border-sky-500/30 shadow-[0_0_15px_rgba(14,165,233,0.15)] shrink-0">
             <Activity size={20} className="sm:w-6 sm:h-6" />
@@ -143,6 +153,63 @@ export function Header() {
           <Radio size={18} />
         </button>
       </div>
+
+      {/* Mobile Navigation Drawer */}
+      {mobileNavOpen && (
+        <div className="md:hidden fixed inset-0 z-[100]" role="dialog" aria-modal="true">
+          <div
+            className="absolute inset-0 bg-slate-950/80 backdrop-blur-sm animate-in fade-in"
+            onClick={() => setMobileNavOpen(false)}
+          />
+          <div className="absolute top-0 left-0 h-full w-[min(20rem,85vw)] bg-slate-900 border-r border-sky-900/50 shadow-2xl flex flex-col animate-in slide-in-from-left">
+            <div className="h-[72px] shrink-0 flex items-center justify-between px-4 border-b border-sky-900/50">
+              <div className="flex items-center gap-2">
+                <List size={18} className="text-emerald-400" />
+                <span className="font-orbitron text-sm font-semibold text-emerald-400 tracking-wider">Naviqasiya</span>
+              </div>
+              <button
+                onClick={() => setMobileNavOpen(false)}
+                className="flex items-center justify-center w-9 h-9 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 hover:text-white hover:bg-slate-700 transition-colors"
+                aria-label="Bağla"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto custom-scrollbar py-2">
+              <Link
+                to="/"
+                onClick={() => setMobileNavOpen(false)}
+                className={cn(
+                  "block px-4 py-3 text-sm font-medium transition-colors border-b border-slate-800/50",
+                  location.pathname === '/'
+                    ? "bg-sky-500/10 text-sky-400 border-l-2 border-l-sky-500"
+                    : "text-slate-300 hover:bg-slate-800 hover:text-white border-l-2 border-l-transparent"
+                )}
+              >
+                Ana Səhifə
+              </Link>
+
+              <div className="px-4 pt-3 pb-1 text-[10px] font-bold text-slate-500 uppercase tracking-widest">Praktiki Tapşırıqlar</div>
+              {tasksData.map(task => (
+                <Link
+                  key={task.id}
+                  to={`/${task.slug}`}
+                  onClick={() => setMobileNavOpen(false)}
+                  className={cn(
+                    "block px-4 py-3 text-sm transition-colors border-b border-slate-800/50 last:border-0",
+                    location.pathname === `/${task.slug}`
+                      ? "bg-emerald-500/10 text-emerald-400 border-l-2 border-l-emerald-500"
+                      : "text-slate-300 hover:bg-slate-800 hover:text-white border-l-2 border-l-transparent"
+                  )}
+                >
+                  <div className="font-semibold">{task.id}. {task.title}</div>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
     </header>
   );
 }

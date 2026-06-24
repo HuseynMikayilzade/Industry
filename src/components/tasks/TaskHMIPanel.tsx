@@ -24,14 +24,14 @@ export function TaskHMIPanel({ displays, buttons, sliders, useTaskStore, MiniViz
         <Monitor size={14} className="text-slate-500" />
       </div>
 
-      <div className="flex-1 p-2 grid grid-cols-12 gap-2 h-full min-h-0">
+      <div className="flex-1 p-2 grid grid-cols-1 lg:grid-cols-12 gap-2 h-auto lg:h-full min-h-0">
         {/* Left Column - Mini Viz */}
-        <div className="col-span-4 bg-slate-950/50 rounded-lg border border-slate-800 p-2 flex flex-col relative overflow-hidden">
+        <div className="col-span-1 lg:col-span-4 bg-slate-950/50 rounded-lg border border-slate-800 p-2 flex flex-col relative overflow-hidden min-h-[180px] lg:min-h-0">
            {MiniViz || <div className="m-auto text-slate-600 text-xs">No Viz</div>}
         </div>
 
         {/* Center Column - Numeric Displays & Sliders */}
-        <div className="col-span-5 flex flex-col gap-2 overflow-y-auto custom-scrollbar pr-1">
+        <div className="col-span-1 lg:col-span-5 flex flex-col gap-2 lg:overflow-y-auto custom-scrollbar pr-1">
           {displays.filter(d => d.type === 'value' || d.type === 'bar').map(display => {
              const val = store.tags[display.tag];
              const numVal = typeof val === 'number' ? val : 0;
@@ -83,7 +83,7 @@ export function TaskHMIPanel({ displays, buttons, sliders, useTaskStore, MiniViz
         </div>
 
         {/* Right Column - Indicators & Buttons */}
-        <div className="col-span-3 flex flex-col gap-2">
+        <div className="col-span-1 lg:col-span-3 flex flex-col gap-2">
            <div className="flex-1 bg-[rgba(4,6,11,0.6)] rounded-lg p-2 border border-slate-800 flex flex-col gap-2 overflow-y-auto custom-scrollbar">
              {displays.filter(d => d.type === 'indicator').map(display => {
                 const val = store.tags[display.tag] === true;

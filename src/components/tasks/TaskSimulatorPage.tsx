@@ -49,7 +49,7 @@ function TaskSimulatorInstance({ config }: { config: TaskSimConfig }) {
 
       <Header />
 
-      <main className="flex-1 min-h-0 w-full max-w-[1920px] mx-auto p-2 sm:p-4 z-10 flex flex-col">
+      <main className="flex-1 min-h-0 w-full max-w-[1920px] mx-auto p-2 sm:p-4 pb-6 xl:pb-4 z-10 flex flex-col">
         {/* Page Title & Breadcrumbs */}
         <div className="flex items-center gap-4 mb-4 shrink-0">
           <Link to="/" className="p-2 rounded-lg bg-slate-800 text-slate-400 hover:text-white hover:bg-slate-700 transition-colors">
