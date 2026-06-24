@@ -3,6 +3,7 @@ import { Activity, Radio, Clock, Cpu, Server, Wifi, ChevronDown, List, Menu, X }
 import { cn } from '../../lib/utils';
 import { useStore } from '../../store/useStore';
 import { Link, useLocation } from 'react-router-dom';
+import { createPortal } from 'react-dom';
 import { tasksData } from '../../data/tasksData';
 
 export function Header() {
@@ -154,9 +155,9 @@ export function Header() {
         </button>
       </div>
 
-      {/* Mobile Navigation Drawer */}
-      {mobileNavOpen && (
-        <div className="md:hidden fixed inset-0 z-[100]" role="dialog" aria-modal="true">
+      {/* Mobile Navigation Drawer (portaled to body to escape header's backdrop-filter containing block) */}
+      {mobileNavOpen && createPortal(
+        <div className="md:hidden fixed inset-0 z-[200]" role="dialog" aria-modal="true">
           <div
             className="absolute inset-0 bg-slate-950/80 backdrop-blur-sm animate-in fade-in"
             onClick={() => setMobileNavOpen(false)}
@@ -208,7 +209,8 @@ export function Header() {
               ))}
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </header>
   );
