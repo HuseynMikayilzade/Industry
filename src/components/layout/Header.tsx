@@ -1,12 +1,16 @@
 import { useState, useEffect } from 'react';
-import { Activity, Radio, Clock, Cpu, Server, Wifi } from 'lucide-react';
+import { Activity, Radio, Clock, Cpu, Server, Wifi, ChevronDown, List } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { useStore } from '../../store/useStore';
+import { Link, useLocation } from 'react-router-dom';
+import { tasksData } from '../../data/tasksData';
 
 export function Header() {
   const [time, setTime] = useState(new Date());
   const [connected, setConnected] = useState(true);
+  const [menuOpen, setMenuOpen] = useState(false);
   const isRunning = useStore(state => state.isRunning);
+  const location = useLocation();
 
   useEffect(() => {
     const timer = setInterval(() => setTime(new Date()), 1000);
@@ -15,19 +19,72 @@ export function Header() {
 
   return (
     <header className="h-[72px] shrink-0 sticky top-0 z-50 flex items-center justify-between px-6 bg-slate-900/80 backdrop-blur-xl border-b border-sky-900/50 shadow-md">
-      {/* Left: Branding */}
-      <div className="flex items-center gap-2 sm:gap-4">
-        <div className="flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-sky-500/20 to-blue-600/20 text-sky-400 border border-sky-500/30 shadow-[0_0_15px_rgba(14,165,233,0.15)] shrink-0">
-          <Activity size={20} className="sm:w-6 sm:h-6" />
+      {/* Left: Branding & Navigation */}
+      <div className="flex items-center gap-6">
+        <div className="flex items-center gap-2 sm:gap-4">
+          <div className="flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-sky-500/20 to-blue-600/20 text-sky-400 border border-sky-500/30 shadow-[0_0_15px_rgba(14,165,233,0.15)] shrink-0">
+            <Activity size={20} className="sm:w-6 sm:h-6" />
+          </div>
+          <div className="flex flex-col justify-center">
+            <h1 className="text-sm sm:text-xl font-bold font-manrope text-slate-100 tracking-wide leading-tight">S7-1200 SIMULATOR</h1>
+            <p className="hidden sm:block text-xs text-sky-400/80 font-inter font-medium uppercase tracking-widest">Control Room Panel</p>
+          </div>
         </div>
-        <div className="flex flex-col justify-center">
-          <h1 className="text-sm sm:text-xl font-bold font-manrope text-slate-100 tracking-wide leading-tight">S7-1200 SIMULATOR</h1>
-          <p className="hidden sm:block text-xs text-sky-400/80 font-inter font-medium uppercase tracking-widest">Control Room Panel</p>
-        </div>
+
+        <div className="h-8 w-px bg-slate-800 hidden md:block"></div>
+
+        {/* Navigation Links */}
+        <nav className="hidden md:flex items-center gap-4 relative">
+          <Link 
+            to="/" 
+            className={cn(
+              "text-sm font-medium transition-colors px-3 py-2 rounded-lg", 
+              location.pathname === '/' ? "bg-sky-500/20 text-sky-400 border border-sky-500/30" : "text-slate-400 hover:text-white hover:bg-slate-800"
+            )}
+          >
+            Ana Səhifə
+          </Link>
+
+          <div className="relative">
+            <button 
+              onClick={() => setMenuOpen(!menuOpen)}
+              onBlur={() => setTimeout(() => setMenuOpen(false), 200)}
+              className={cn(
+                "text-sm font-medium transition-colors px-3 py-2 rounded-lg flex items-center gap-2", 
+                location.pathname !== '/' ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30" : "text-slate-400 hover:text-white hover:bg-slate-800"
+              )}
+            >
+              <List size={16} />
+              Praktiki Tapşırıqlar
+              <ChevronDown size={14} className={cn("transition-transform", menuOpen ? "rotate-180" : "")} />
+            </button>
+
+            {menuOpen && (
+              <div className="absolute top-full left-0 mt-2 w-72 bg-slate-900 border border-sky-900/50 rounded-xl shadow-xl overflow-hidden z-[100] animate-in fade-in slide-in-from-top-2">
+                <div className="max-h-[60vh] overflow-y-auto custom-scrollbar">
+                  {tasksData.map(task => (
+                    <Link
+                      key={task.id}
+                      to={`/${task.slug}`}
+                      className={cn(
+                        "block px-4 py-3 text-sm transition-colors border-b border-slate-800/50 last:border-0",
+                        location.pathname === `/${task.slug}` 
+                          ? "bg-emerald-500/10 text-emerald-400 border-l-2 border-l-emerald-500" 
+                          : "text-slate-300 hover:bg-slate-800 hover:text-white border-l-2 border-l-transparent"
+                      )}
+                    >
+                      <div className="font-semibold">{task.id}. {task.title}</div>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </nav>
       </div>
 
       {/* Center: Status Flags */}
-      <div className="hidden md:flex items-center gap-8 bg-slate-950/50 px-6 py-2 rounded-lg border border-slate-800">
+      <div className="hidden lg:flex items-center gap-8 bg-slate-950/50 px-6 py-2 rounded-lg border border-slate-800">
         <div className="flex items-center gap-3">
           <div className="flex flex-col">
             <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">PLC State</span>
@@ -59,16 +116,16 @@ export function Header() {
 
       {/* Right: Metrics & Toggles */}
       <div className="flex items-center gap-6">
-        <div className="hidden lg:flex items-center gap-3 text-slate-300">
+        <div className="hidden xl:flex items-center gap-3 text-slate-300">
           <Wifi size={18} className={connected ? "text-sky-400" : "text-slate-600"} />
           <span className="text-sm font-medium font-mono text-sky-100">42 ms</span>
         </div>
 
-        <div className="h-8 w-px bg-slate-800 hidden lg:block"></div>
+        <div className="h-8 w-px bg-slate-800 hidden xl:block"></div>
 
         <div className="flex items-center gap-3 text-slate-300">
-          <Clock size={18} className="text-slate-400" />
-          <span className="text-base font-bold font-mono text-slate-100">
+          <Clock size={18} className="text-slate-400 hidden sm:block" />
+          <span className="text-sm sm:text-base font-bold font-mono text-slate-100">
             {time.toLocaleTimeString('az-AZ', { hour12: false })}
           </span>
         </div>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Routes, Route } from 'react-router-dom';
 import { Header } from './components/layout/Header';
 import { Footer } from './components/layout/Footer';
 import { MobileNav } from './components/layout/MobileNav';
@@ -17,8 +18,9 @@ import { useStore } from './store/useStore';
 import { db } from './lib/db';
 import { cn } from './lib/utils';
 import { AlertTriangle } from 'lucide-react';
+import { TaskSimulatorPage } from './components/tasks/TaskSimulatorPage';
 
-function App() {
+function Dashboard() {
   const { stepSimulation, isRunning, tags } = useStore();
   const [activeTab, setActiveTab] = useState('overview');
 
@@ -124,6 +126,15 @@ function App() {
       {/* Mobile Navigation */}
       <MobileNav activeTab={activeTab} setActiveTab={setActiveTab} />
     </div>
+  );
+}
+
+function App() {
+  return (
+    <Routes>
+      <Route path="/" element={<Dashboard />} />
+      <Route path="/:slug" element={<TaskSimulatorPage />} />
+    </Routes>
   );
 }
 
