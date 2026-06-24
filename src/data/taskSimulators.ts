@@ -2,10 +2,17 @@ export const simulateTask1 = (tags: any, dt: number, actions: any) => {
   // PHYSICS
   let pos = tags['BOX_POS'] || 0;
   if (tags['CONVEYOR_RUN']) pos += 20 * dt; 
-  if (pos >= 100) pos -= 100;
   actions.setTag('BOX_POS', pos);
   
-  const sensor = pos >= 84.5 && pos <= 85.5;
+  // Boxes are spaced by 50 units. We detect if ANY box is near the sensor (85).
+  // A box is at `pos - i*50`. So we check `(pos % 50)`.
+  // Wait, if box is at 85, `(pos - i*50) == 85`. So `(pos - 85) % 50 == 0`.
+  // To be safe with negative numbers and floats:
+  const localPos = ((pos % 50) + 50) % 50; 
+  // If sensor is at 85 relative to screen, and we want it to trigger when a box hits 85:
+  // A box is at screen position: `bp = pos - i*50`. 
+  // If `bp == 85`, then `pos - i*50 == 85` => `pos % 50 == 35`.
+  const sensor = localPos >= 34 && localPos <= 36;
   actions.setTag('SENSOR', sensor);
 
   // LOGIC (State Machine)
@@ -17,6 +24,10 @@ export const simulateTask1 = (tags: any, dt: number, actions: any) => {
       actions.setTag('CONVEYOR_RUN', true);
       if (sensor) {
           state = 1;
+          // Snap pos so the box is EXACTLY at 85
+          // localPos is around 35. We want localPos = 35.
+          // pos = Math.floor(pos/50)*50 + 35
+          actions.setTag('BOX_POS', Math.floor(pos / 50) * 50 + 35);
           actions.updateTimer('TON_2S', false, 2.0, dt); // Reset timer
       }
   }
@@ -181,10 +192,16 @@ export const simulateTask5 = (tags: any, dt: number, actions: any) => {
   // PHYSICS
   let pos = tags['BOTTLE_POS'] || 0;
   if (tags['CONVEYOR_RUN']) pos += 20 * dt;
-  if (pos >= 100) pos -= 100;
   actions.setTag('BOTTLE_POS', pos);
 
-  const sensor = pos >= 49.5 && pos <= 50.5;
+  // Bottles are spaced by 40 units. Screen position is `bp = pos - i*40 + 10`.
+  // Wait, if we want nozzle at 50, and bottle is at 50.
+  // `pos - i*40 + 10 == 50` => `pos % 40 == 0`.
+  // Let's use `localPos = (pos % 40 + 40) % 40`.
+  const localPos = ((pos % 40) + 40) % 40;
+  // Sensor detects when localPos is near 0.
+  // Wide window: 0-2 or 38-40.
+  const sensor = localPos <= 2 || localPos >= 38;
   actions.setTag('SENSOR', sensor);
 
   // LOGIC (State Machine)
@@ -197,7 +214,9 @@ export const simulateTask5 = (tags: any, dt: number, actions: any) => {
       actions.setTag('FILL_VALVE', false);
       if (sensor) {
           state = 1;
-          actions.setTag('BOTTLE_POS', 50); // Snap to center for perfect visual filling
+          // Snap exactly to 0 for perfect visual alignment
+          const snapPos = Math.round(pos / 40) * 40;
+          actions.setTag('BOTTLE_POS', snapPos);
           actions.updateTimer('FILL_TIMER', false, 3.0, dt); // Reset timer
       }
   } 
