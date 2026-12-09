@@ -1,27 +1,36 @@
+import type { ComponentType } from 'react';
 import type { VizType } from '../../data/tasksData';
-import type { TaskSimState } from '../../store/createTaskStore';
+import type { TaskStore } from '../../store/createTaskStore';
 import {
   ConveyorViz, TankDualPumpViz, TemperatureViz, TankMixerViz,
-  BottleConveyorViz, PressureViz, DualTankViz, AutoDoorViz
+  BottleConveyorViz, PressureViz, DualTankViz, AutoDoorViz, VizFrame,
 } from './visualizations';
+import type { VizProps } from './visualizations/utils';
 
 interface TaskVisualizationProps {
   vizType: VizType;
-  useTaskStore: () => TaskSimState;
+  useTaskStore: TaskStore;
 }
 
+const VIZ: Record<VizType, ComponentType<VizProps>> = {
+  conveyor: ConveyorViz,
+  'tank-dual-pump': TankDualPumpViz,
+  temperature: TemperatureViz,
+  'tank-fill-mix-drain': TankMixerViz,
+  'bottle-conveyor': BottleConveyorViz,
+  'pressure-compressor': PressureViz,
+  'dual-tank-transfer': DualTankViz,
+  'auto-door': AutoDoorViz,
+};
+
 export function TaskVisualization({ vizType, useTaskStore }: TaskVisualizationProps) {
-  const store = useTaskStore();
-  
-  switch (vizType) {
-    case 'conveyor': return <ConveyorViz tags={store.tags} />;
-    case 'tank-dual-pump': return <TankDualPumpViz tags={store.tags} />;
-    case 'temperature': return <TemperatureViz tags={store.tags} />;
-    case 'tank-fill-mix-drain': return <TankMixerViz tags={store.tags} />;
-    case 'bottle-conveyor': return <BottleConveyorViz tags={store.tags} />;
-    case 'pressure-compressor': return <PressureViz tags={store.tags} />;
-    case 'dual-tank-transfer': return <DualTankViz tags={store.tags} />;
-    case 'auto-door': return <AutoDoorViz tags={store.tags} />;
-    default: return <div className="p-4 text-slate-500">Vizualizasiya tapılmadı</div>;
-  }
+  const tags = useTaskStore((s) => s.tags);
+  const timers = useTaskStore((s) => s.timers);
+  const Viz = VIZ[vizType];
+
+  return (
+    <VizFrame>
+      {Viz ? <Viz tags={tags} timers={timers} /> : <div className="p-4 text-slate-500">Vizualizasiya tapılmadı</div>}
+    </VizFrame>
+  );
 }

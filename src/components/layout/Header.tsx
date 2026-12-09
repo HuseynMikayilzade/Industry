@@ -6,12 +6,18 @@ import { Link, useLocation } from 'react-router-dom';
 import { createPortal } from 'react-dom';
 import { tasksData } from '../../data/tasksData';
 
-export function Header() {
+interface HeaderProps {
+  /** PLC RUN/STOP shown in the header; defaults to the dashboard store (lab pages pass their own). */
+  isRunning?: boolean;
+}
+
+export function Header({ isRunning: isRunningProp }: HeaderProps = {}) {
   const [time, setTime] = useState(new Date());
   const [connected, setConnected] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
-  const isRunning = useStore(state => state.isRunning);
+  const storeRunning = useStore(state => state.isRunning);
+  const isRunning = isRunningProp ?? storeRunning;
   const location = useLocation();
 
   useEffect(() => {
@@ -20,9 +26,9 @@ export function Header() {
   }, []);
 
   return (
-    <header className="h-[72px] shrink-0 sticky top-0 z-50 flex items-center justify-between px-6 bg-slate-900/80 backdrop-blur-xl border-b border-sky-900/50 shadow-md">
+    <header className="h-[72px] shrink-0 sticky top-0 z-50 flex items-center justify-between gap-2 sm:gap-4 px-3 sm:px-6 bg-slate-900/80 backdrop-blur-xl border-b border-sky-900/50 shadow-md">
       {/* Left: Branding & Navigation */}
-      <div className="flex items-center gap-4 sm:gap-6">
+      <div className="flex items-center gap-2 sm:gap-6 min-w-0">
         {/* Mobile hamburger */}
         <button
           onClick={() => setMobileNavOpen(true)}
@@ -32,24 +38,24 @@ export function Header() {
           <Menu size={20} />
         </button>
 
-        <div className="flex items-center gap-2 sm:gap-4">
+        <div className="flex items-center gap-2 sm:gap-4 min-w-0">
           <div className="flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-sky-500/20 to-blue-600/20 text-sky-400 border border-sky-500/30 shadow-[0_0_15px_rgba(14,165,233,0.15)] shrink-0">
             <Activity size={20} className="sm:w-6 sm:h-6" />
           </div>
-          <div className="flex flex-col justify-center">
-            <h1 className="text-sm sm:text-xl font-bold font-manrope text-slate-100 tracking-wide leading-tight">S7-1200 SIMULATOR</h1>
-            <p className="hidden sm:block text-xs text-sky-400/80 font-inter font-medium uppercase tracking-widest">Control Room Panel</p>
+          <div className="flex flex-col justify-center min-w-0">
+            <h1 className="text-sm sm:text-xl font-bold font-manrope text-slate-100 tracking-wide leading-tight truncate">S7-1200 SIMULATOR</h1>
+            <p className="hidden sm:block text-xs text-sky-400/80 font-inter font-medium uppercase tracking-widest truncate">Control Room Panel</p>
           </div>
         </div>
 
         <div className="h-8 w-px bg-slate-800 hidden md:block"></div>
 
         {/* Navigation Links */}
-        <nav className="hidden md:flex items-center gap-4 relative">
+        <nav className="hidden md:flex items-center gap-2 lg:gap-4 relative shrink-0">
           <Link 
             to="/" 
             className={cn(
-              "text-sm font-medium transition-colors px-3 py-2 rounded-lg", 
+              "text-sm font-medium transition-colors px-3 py-2 rounded-lg whitespace-nowrap", 
               location.pathname === '/' ? "bg-sky-500/20 text-sky-400 border border-sky-500/30" : "text-slate-400 hover:text-white hover:bg-slate-800"
             )}
           >
@@ -61,7 +67,7 @@ export function Header() {
               onClick={() => setMenuOpen(!menuOpen)}
               onBlur={() => setTimeout(() => setMenuOpen(false), 200)}
               className={cn(
-                "text-sm font-medium transition-colors px-3 py-2 rounded-lg flex items-center gap-2", 
+                "text-sm font-medium transition-colors px-3 py-2 rounded-lg flex items-center gap-2 whitespace-nowrap", 
                 location.pathname !== '/' ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30" : "text-slate-400 hover:text-white hover:bg-slate-800"
               )}
             >
@@ -95,7 +101,7 @@ export function Header() {
       </div>
 
       {/* Center: Status Flags */}
-      <div className="hidden lg:flex items-center gap-8 bg-slate-950/50 px-6 py-2 rounded-lg border border-slate-800">
+      <div className="hidden xl:flex items-center gap-8 bg-slate-950/50 px-6 py-2 rounded-lg border border-slate-800">
         <div className="flex items-center gap-3">
           <div className="flex flex-col">
             <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">PLC State</span>
@@ -126,13 +132,25 @@ export function Header() {
       </div>
 
       {/* Right: Metrics & Toggles */}
-      <div className="flex items-center gap-6">
-        <div className="hidden xl:flex items-center gap-3 text-slate-300">
+      <div className="flex items-center gap-2 sm:gap-6 shrink-0">
+        {/* Compact PLC state (mobile / tablet) */}
+        <div
+          className={cn(
+            "xl:hidden flex items-center gap-1.5 px-2 py-1 rounded-md border text-[11px] font-bold font-mono",
+            isRunning ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-400" : "border-amber-500/40 bg-amber-500/10 text-amber-400"
+          )}
+          title="PLC State"
+        >
+          <span className={cn("w-1.5 h-1.5 rounded-full", isRunning ? "bg-emerald-400 animate-pulse" : "bg-amber-400")} />
+          {isRunning ? 'RUN' : 'STOP'}
+        </div>
+
+        <div className="hidden 2xl:flex items-center gap-3 text-slate-300">
           <Wifi size={18} className={connected ? "text-sky-400" : "text-slate-600"} />
           <span className="text-sm font-medium font-mono text-sky-100">42 ms</span>
         </div>
 
-        <div className="h-8 w-px bg-slate-800 hidden xl:block"></div>
+        <div className="h-8 w-px bg-slate-800 hidden 2xl:block"></div>
 
         <div className="flex items-center gap-3 text-slate-300">
           <Clock size={18} className="text-slate-400 hidden sm:block" />
@@ -144,7 +162,7 @@ export function Header() {
         <button 
           onClick={() => setConnected(!connected)}
           className={cn(
-            "ml-2 flex items-center justify-center w-10 h-10 rounded-lg transition-all duration-300 shadow-lg border",
+            "hidden sm:flex ml-2 items-center justify-center w-10 h-10 rounded-lg transition-all duration-300 shadow-lg border",
             connected 
               ? "bg-slate-800 border-slate-700 text-slate-400 hover:bg-slate-700 hover:text-white" 
               : "bg-emerald-500/20 border-emerald-500/50 text-emerald-400 hover:bg-emerald-500/30 hover:shadow-[0_0_15px_rgba(16,185,129,0.3)]"
