@@ -1,6 +1,6 @@
 import { Terminal } from 'lucide-react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { db } from '../../lib/db';
+import { db, ALARM_TYPE_COLOR, type AlarmType } from '../../lib/db';
 import { useEffect, useRef } from 'react';
 
 export function EventConsole() {
@@ -11,17 +11,10 @@ export function EventConsole() {
     endRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [events]);
 
-  const getColor = (type: string) => {
-    switch (type) {
-      case 'HIGH': return 'text-red-400';
-      case 'LOW': return 'text-amber-400';
-      case 'SYSTEM': return 'text-cyan-400';
-      default: return 'text-slate-400';
-    }
-  };
+  const getColor = (type: AlarmType) => ALARM_TYPE_COLOR[type] ?? 'text-slate-400';
 
   return (
-    <div className="glass-card rounded-2xl p-4 h-64 flex flex-col relative overflow-hidden" style={{ background: 'rgba(4,6,11,0.85)' }}>
+    <div className="glass-card rounded-2xl p-3 sm:p-4 h-64 flex flex-col relative overflow-hidden" style={{ background: 'rgba(4,6,11,0.85)' }}>
       <div className="absolute top-0 left-0 right-0 h-8 bg-gradient-to-b from-[rgba(4,6,11,0.9)] to-transparent z-10 pointer-events-none"></div>
 
       <div className="flex items-center gap-2 mb-3 z-20 relative">
@@ -39,7 +32,7 @@ export function EventConsole() {
             <span className="text-[10px] shrink-0 text-slate-600" style={{ fontFamily: 'Share Tech Mono, monospace' }}>
               {new Date(event.timestamp).toLocaleTimeString('az-AZ', { hour12: false })}
             </span>
-            <span className={`text-[11px] ${getColor(event.type)}`} style={{ fontFamily: 'Share Tech Mono, monospace' }}>
+            <span className={`text-[11px] min-w-0 break-words ${getColor(event.type)}`} style={{ fontFamily: 'Share Tech Mono, monospace' }}>
               [{event.type}] {event.message}
             </span>
           </div>

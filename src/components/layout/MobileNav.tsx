@@ -1,7 +1,7 @@
 
 import { LayoutDashboard, Sliders, Cpu, AlertTriangle } from 'lucide-react';
 import { cn } from '../../lib/utils';
-import { useStore } from '../../store/useStore';
+import { useStore, ALARM_DEFS } from '../../store/useStore';
 
 interface MobileNavProps {
   activeTab: string;
@@ -9,8 +9,7 @@ interface MobileNavProps {
 }
 
 export function MobileNav({ activeTab, setActiveTab }: MobileNavProps) {
-  const { tags } = useStore();
-  const hasAlarms = tags.ALARM_HIGH || tags.ALARM_LOW;
+  const hasAlarms = useStore(s => ALARM_DEFS.some(d => s.tags[d.tag]));
 
   const tabs = [
     { id: 'overview', label: 'Baxış', icon: LayoutDashboard },

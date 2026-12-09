@@ -11,9 +11,9 @@ export function HistorianCard() {
     setIsExporting(true);
     const allRecords = await db.historian.orderBy('timestamp').toArray();
     const csvContent = [
-      "ID,Tarix,Səviyyə(%),Hədəf(%),Nasos(%),Çıxış(%)",
+      "ID,Tarix,Səviyyə(%),Hədəf(%),Nasos(%),Çıxış(%),Q_in(L/s),Q_out(L/s)",
       ...allRecords.map(r =>
-        `${r.id},${new Date(r.timestamp).toISOString()},${r.level.toFixed(2)},${r.setpoint},${r.pumpPWM.toFixed(2)},${r.drainRate}`
+        `${r.id},${new Date(r.timestamp).toISOString()},${r.level.toFixed(2)},${r.setpoint},${r.pumpPWM.toFixed(2)},${r.drainRate},${r.qIn?.toFixed(2) ?? ''},${r.qOut?.toFixed(2) ?? ''}`
       )
     ].join("\n");
 
@@ -36,7 +36,7 @@ export function HistorianCard() {
   };
 
   return (
-    <div className="glass-card rounded-2xl p-5 flex flex-col h-64">
+    <div className="glass-card rounded-2xl p-4 sm:p-5 flex flex-col h-64">
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
           <Database size={18} className="text-cyan-400" style={{ filter: 'drop-shadow(0 0 4px rgba(0,255,255,0.5))' }} />
@@ -65,8 +65,8 @@ export function HistorianCard() {
         <table className="w-full text-left">
           <thead className="sticky top-0 bg-[rgba(0,255,255,0.05)] border-b border-[rgba(0,255,255,0.1)]">
             <tr>
-              {['Vaxt', 'Səviyyə', 'Nasos'].map(h => (
-                <th key={h} className="px-3 py-2 text-[10px] font-semibold text-slate-400 uppercase tracking-wider" style={{ fontFamily: 'Rajdhani, sans-serif' }}>
+              {['Vaxt', 'Səviyyə', 'Nasos', 'Q in/out'].map(h => (
+                <th key={h} className="px-3 py-2 text-[10px] font-semibold text-slate-400 uppercase tracking-wider whitespace-nowrap" style={{ fontFamily: 'Rajdhani, sans-serif' }}>
                   {h}
                 </th>
               ))}
@@ -84,11 +84,14 @@ export function HistorianCard() {
                 <td className="px-3 py-1.5 text-[11px] text-emerald-400" style={{ fontFamily: 'Share Tech Mono, monospace' }}>
                   {record.pumpPWM.toFixed(1)}%
                 </td>
+                <td className="px-3 py-1.5 text-[11px] text-slate-400 whitespace-nowrap" style={{ fontFamily: 'Share Tech Mono, monospace' }}>
+                  {record.qIn !== undefined && record.qOut !== undefined ? `${record.qIn.toFixed(1)}/${record.qOut.toFixed(1)}` : '—'}
+                </td>
               </tr>
             ))}
             {!records?.length && (
               <tr>
-                <td colSpan={3} className="px-3 py-4 text-center text-xs text-slate-600 italic" style={{ fontFamily: 'Rajdhani, sans-serif' }}>
+                <td colSpan={4} className="px-3 py-4 text-center text-xs text-slate-600 italic" style={{ fontFamily: 'Rajdhani, sans-serif' }}>
                   Məlumat yoxdur
                 </td>
               </tr>

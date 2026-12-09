@@ -8,6 +8,19 @@
   --font-rajdhani: "Rajdhani", sans-serif;
   --font-mono-tech: "Share Tech Mono", monospace;
   --font-mono: "Share Tech Mono", monospace;
+
+  --animate-flow: flow-dash 0.8s linear infinite;
+  @keyframes flow-dash {
+    to {
+      stroke-dashoffset: -16;
+    }
+  }
+}
+
+/* Fade both horizontal edges (belts, scrolling strips). */
+@utility mask-edges {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%);
 }
 
 :root {
