@@ -1,11 +1,13 @@
-import { useStore } from '../../store/useStore';
+import { useStore, STATUS_LABELS } from '../../store/useStore';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../../lib/db';
 import { ShieldCheck, Database, Zap } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 export function Footer() {
-  const { isRunning } = useStore();
+  const isRunning = useStore(s => s.isRunning);
+  const status = useStore(s => s.status);
+  const mode = useStore(s => s.mode);
   const unacknowledgedAlarms = useLiveQuery(
     () => db.alarms.where('acknowledged').equals(0).count()
   );
@@ -13,10 +15,8 @@ export function Footer() {
   const [runtime, setRuntime] = useState(0);
 
   useEffect(() => {
-    let timer: any;
-    if (isRunning) {
-      timer = setInterval(() => setRuntime(prev => prev + 1), 1000);
-    }
+    if (!isRunning) return;
+    const timer = setInterval(() => setRuntime(prev => prev + 1), 1000);
     return () => clearInterval(timer);
   }, [isRunning]);
 
@@ -49,6 +49,12 @@ export function Footer() {
           ALARMS: {unacknowledgedAlarms || 0}
         </span>
       </div>
+
+      <div className="h-4 w-px bg-slate-700 mx-2" />
+
+      <span className={status === 'QEZA' ? 'text-rose-400 font-bold' : status === 'XEBERDARLIQ' ? 'text-amber-400' : status === 'STABIL' ? 'text-emerald-400' : 'text-sky-400'}>
+        PROSES: {STATUS_LABELS[status]} · {mode === 'AUTO' ? 'AVTO' : 'ƏL'}
+      </span>
 
       <div className="flex-1" />
 

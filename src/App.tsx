@@ -11,18 +11,27 @@ import { EventConsole } from './components/control/EventConsole';
 import { DigitalTwin } from './components/twin/DigitalTwin';
 import { WinCCPanel } from './components/twin/WinCCPanel';
 import { TrendCharts } from './components/twin/TrendCharts';
+import { ProcessDiagnostics } from './components/twin/ProcessDiagnostics';
 import { LadderEditor } from './components/plc/LadderEditor';
 import { TagMonitor } from './components/plc/TagMonitor';
 import { AlarmPanel } from './components/layout/AlarmPanel';
-import { useStore } from './store/useStore';
+import { useStore, ALARM_DEFS } from './store/useStore';
+import { useAlarmLogger } from './hooks/useAlarmLogger';
 import { db } from './lib/db';
 import { cn } from './lib/utils';
 import { AlertTriangle } from 'lucide-react';
 import { TaskSimulatorPage } from './components/tasks/TaskSimulatorPage';
 
 function Dashboard() {
-  const { stepSimulation, isRunning, tags } = useStore();
+  const stepSimulation = useStore(s => s.stepSimulation);
+  const isRunning = useStore(s => s.isRunning);
+  // Most severe active alarm (ALARM_DEFS is ordered by severity) + count of the rest.
+  const topAlarm = useStore(s => ALARM_DEFS.find(d => s.tags[d.tag]));
+  const alarmCount = useStore(s => ALARM_DEFS.filter(d => s.tags[d.tag]).length);
   const [activeTab, setActiveTab] = useState('overview');
+
+  // Writes alarm/fault rising edges to the Dexie alarm log (independent of visible panels).
+  useAlarmLogger();
 
   // Main simulation loop (Runs 10 times per second)
   useEffect(() => {
@@ -35,24 +44,23 @@ function Dashboard() {
 
   // Historian data logger (Runs every 2 seconds when running)
   useEffect(() => {
-    let interval: any;
-    if (isRunning) {
-      interval = setInterval(() => {
-        const state = useStore.getState();
-        db.historian.add({
-          timestamp: Date.now(),
-          level: state.level,
-          setpoint: state.setpoint,
-          pumpPWM: state.pumpPWM,
-          drainRate: state.drainRate
-        }).catch(err => console.error("Historian error:", err));
-      }, 2000);
-    }
+    if (!isRunning) return;
+    const interval = setInterval(() => {
+      const state = useStore.getState();
+      db.historian.add({
+        timestamp: Date.now(),
+        level: state.level,
+        setpoint: state.setpoint,
+        pumpPWM: state.pumpPWM,
+        drainRate: state.drainRate,
+        qIn: state.qIn,
+        qOut: state.qOut,
+      }).catch(err => console.error("Historian error:", err));
+    }, 2000);
     return () => clearInterval(interval);
   }, [isRunning]);
 
-  // Mobile Sticky Alarm Banner (Visible across all tabs if alarm is active)
-  const hasAlarms = tags.ALARM_HIGH || tags.ALARM_LOW;
+  const isCritical = topAlarm?.severity === 'critical';
 
   return (
     <div className="h-[100dvh] w-screen overflow-hidden flex flex-col bg-[#0b1120] relative pb-[70px] xl:pb-0">
@@ -62,12 +70,23 @@ function Dashboard() {
       <Header />
 
       {/* Sticky Mobile Alarm Banner */}
-      {hasAlarms && (
-        <div className="xl:hidden z-40 bg-red-500/20 border-y border-red-500/50 backdrop-blur-md p-2 flex items-center justify-center gap-2 animate-pulse shrink-0 shadow-lg shadow-red-500/10">
-          <AlertTriangle size={18} className="text-red-500" />
-          <span className="text-red-400 font-bold text-sm uppercase tracking-wider font-mono">
-            {tags.ALARM_HIGH ? 'YÜKSƏK SƏVİYYƏ XƏBƏRDARLIĞI' : 'AŞAĞI SƏVİYYƏ XƏBƏRDARLIĞI'}
+      {topAlarm && (
+        <div
+          role="alert"
+          className={cn(
+            "xl:hidden z-40 border-y backdrop-blur-md px-3 py-2 flex items-center justify-center gap-2 shrink-0 shadow-lg",
+            isCritical
+              ? "bg-red-500/20 border-red-500/50 shadow-red-500/10 animate-pulse"
+              : "bg-amber-500/15 border-amber-500/50 shadow-amber-500/10"
+          )}
+        >
+          <AlertTriangle size={18} className={cn("shrink-0", isCritical ? "text-red-500" : "text-amber-400")} />
+          <span className={cn("font-bold text-xs sm:text-sm uppercase tracking-wider font-mono truncate", isCritical ? "text-red-400" : "text-amber-300")}>
+            {topAlarm.short}
           </span>
+          {alarmCount > 1 && (
+            <span className="shrink-0 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-slate-900/60 text-slate-300">+{alarmCount - 1}</span>
+          )}
         </div>
       )}
 
@@ -96,6 +115,9 @@ function Dashboard() {
           </div>
           <div className="xl:flex-[0_0_25%] min-h-[240px] shrink-0">
             <WinCCPanel />
+          </div>
+          <div className="shrink-0">
+            <ProcessDiagnostics />
           </div>
           <div className="xl:flex-[1_1_25%] min-h-[300px] shrink-0">
             <TrendCharts />

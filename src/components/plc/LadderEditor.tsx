@@ -1,129 +1,183 @@
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { GitMerge, Maximize2, X, ZoomIn, ZoomOut, RefreshCw, Activity } from 'lucide-react';
-import { useStore } from '../../store/useStore';
+import { useShallow } from 'zustand/react/shallow';
+import { useStore, LIMITS } from '../../store/useStore';
 import { cn } from '../../lib/utils';
 
+type CoilColor = 'emerald' | 'amber' | 'red' | 'sky';
+
+interface ContactDef {
+  label: string;
+  /** NO passes power when state is true, NC when false; TON passes when its timer output is true. */
+  kind: 'NO' | 'NC' | 'TON';
+  state: boolean;
+}
+
+interface RungDef {
+  comment: string;
+  contacts: ContactDef[];
+  coil: { label: string; state: boolean; color: CoilColor };
+}
+
+const COIL_ON: Record<CoilColor, { border: string; text: string }> = {
+  emerald: { border: 'border-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]', text: 'text-emerald-400' },
+  amber: { border: 'border-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.8)]', text: 'text-amber-400' },
+  red: { border: 'border-red-500 shadow-[0_0_8px_rgba(239,68,68,0.8)]', text: 'text-red-400' },
+  sky: { border: 'border-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.8)]', text: 'text-sky-400' },
+};
+
+const mono = { fontFamily: 'Share Tech Mono, monospace' } as const;
+
+const wireClass = (powered: boolean) =>
+  powered ? 'bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.8)]' : 'bg-slate-600/40';
+
+const passes = (c: ContactDef) => (c.kind === 'NC' ? !c.state : c.state);
+
+function Wire({ powered, grow }: { powered: boolean; grow?: boolean }) {
+  return <div className={cn('h-1 transition-colors duration-300', grow ? 'flex-1 min-w-4' : 'w-5 shrink-0', wireClass(powered))} />;
+}
+
+function Contact({ def, powerIn }: { def: ContactDef; powerIn: boolean }) {
+  const closed = passes(def);
+  const out = powerIn && closed;
+  return (
+    <div className="flex flex-col items-center shrink-0">
+      <span className={cn('text-[11px] mb-1 font-bold whitespace-nowrap transition-colors duration-300', closed ? 'text-emerald-400' : 'text-slate-500')} style={mono}>
+        {def.kind === 'TON' ? def.label : `${def.label} (${def.kind})`}
+      </span>
+      {def.kind === 'TON' ? (
+        <div className="flex items-center h-9">
+          <div className={cn('w-2 h-1', wireClass(powerIn))} />
+          <div className={cn('px-1.5 h-8 rounded border-2 flex items-center text-[10px] font-bold transition-all duration-300', out ? 'border-emerald-400 text-emerald-400' : 'border-slate-600/60 text-slate-500')} style={mono}>
+            TON
+          </div>
+          <div className={cn('w-2 h-1', wireClass(out))} />
+        </div>
+      ) : (
+        <div className="flex items-center h-9">
+          <div className={cn('w-2 h-1', wireClass(powerIn))} />
+          <div className={cn('w-1 h-8 transition-all duration-300', wireClass(powerIn))} />
+          <div className="w-4 relative h-8">
+            {def.kind === 'NC' && (
+              <div className={cn('absolute left-1/2 top-0 h-8 w-0.5 -translate-x-1/2 rotate-45 transition-colors duration-300', closed ? 'bg-emerald-400' : 'bg-red-500/70')} />
+            )}
+          </div>
+          <div className={cn('w-1 h-8 transition-all duration-300', wireClass(out))} />
+          <div className={cn('w-2 h-1', wireClass(out))} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Rung({ index, rung }: { index: number; rung: RungDef }) {
+  // Power flow through the series contacts.
+  const powerAfter = rung.contacts.reduce<boolean[]>((acc, c) => {
+    const prev = acc.length ? acc[acc.length - 1] : true;
+    return [...acc, prev && passes(c)];
+  }, []);
+  const coilOn = rung.coil.state;
+  const coilStyle = COIL_ON[rung.coil.color];
+  return (
+    <div>
+      <div className="text-[10px] text-slate-500 mb-1 pl-1 whitespace-nowrap" style={mono}>
+        <span className="text-slate-400">{index.toString().padStart(3, '0')}</span> · {rung.comment}
+      </div>
+      <div className="flex items-center">
+        <Wire powered />
+        {rung.contacts.map((c, i) => (
+          <div key={c.label} className="contents">
+            <Contact def={c} powerIn={i === 0 ? true : powerAfter[i - 1]} />
+            {i < rung.contacts.length - 1 && <Wire powered={powerAfter[i]} />}
+          </div>
+        ))}
+        <Wire powered={powerAfter[powerAfter.length - 1]} grow />
+        <div className="flex flex-col items-center shrink-0">
+          <span className={cn('text-[11px] mb-1 font-bold whitespace-nowrap transition-colors duration-300', coilOn ? coilStyle.text : 'text-slate-500')} style={mono}>
+            ( ) {rung.coil.label}
+          </span>
+          <div className="flex items-center h-9">
+            <div className={cn('w-3 h-8 rounded-l-full border-l-4 border-y-4 border-r-0 transition-all duration-300', coilOn ? coilStyle.border : 'border-slate-600/40')} />
+            <div className="w-3" />
+            <div className={cn('w-3 h-8 rounded-r-full border-r-4 border-y-4 border-l-0 transition-all duration-300', coilOn ? coilStyle.border : 'border-slate-600/40')} />
+          </div>
+        </div>
+        <Wire powered={coilOn} />
+      </div>
+    </div>
+  );
+}
+
 export function LadderEditor() {
-  const { tags } = useStore();
+  const { tags, mode, sensorDevTime, valveDevTime } = useStore(useShallow(s => ({
+    tags: s.tags, mode: s.mode, sensorDevTime: s.sensorDevTime, valveDevTime: s.valveDevTime,
+  })));
   const [isExpanded, setIsExpanded] = useState(false);
   const [zoomLevel, setZoomLevel] = useState(1);
 
-  const getLineClass = (powered: boolean) =>
-    powered ? 'bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.8)]' : 'bg-slate-600/40';
-
-  const getLabelClass = (powered: boolean) =>
-    powered ? 'text-emerald-400' : 'text-slate-500';
+  const rungs: RungDef[] = [
+    {
+      comment: `HH interlock: LEVEL >= ${LIMITS.HH} → nasos bloklanır`,
+      contacts: [{ label: 'HIGH_LIMIT', kind: 'NC', state: tags.HIGH_LIMIT }],
+      coil: { label: 'PUMP_ENABLE', state: tags.PUMP_ENABLE, color: 'emerald' },
+    },
+    {
+      comment: 'Yüksək səviyyə xəbərdarlığı',
+      contacts: [{ label: `LEVEL >= ${LIMITS.H}`, kind: 'NO', state: tags.ALARM_HIGH }],
+      coil: { label: 'ALARM_HIGH', state: tags.ALARM_HIGH, color: 'amber' },
+    },
+    {
+      comment: 'Aşağı səviyyə xəbərdarlığı',
+      contacts: [{ label: `LEVEL <= ${LIMITS.L}`, kind: 'NO', state: tags.ALARM_LOW }],
+      coil: { label: 'ALARM_LOW', state: tags.ALARM_LOW, color: 'amber' },
+    },
+    {
+      comment: `LL quru işləmə qoruması: LEVEL <= ${LIMITS.LL} → çıxış bağlanır`,
+      contacts: [{ label: 'LOW_LIMIT', kind: 'NC', state: tags.LOW_LIMIT }],
+      coil: { label: 'OUTLET_EN', state: !tags.LOW_LIMIT, color: 'emerald' },
+    },
+    {
+      comment: 'Sensor diaqnostikası: ölçü ilə model 3 s ərzində > 5% fərqli',
+      contacts: [
+        { label: '|PV-MODEL| > 5', kind: 'NO', state: sensorDevTime > 0 },
+        { label: 'T#3s', kind: 'TON', state: tags.SENSOR_FAULT },
+      ],
+      coil: { label: 'SENSOR_FAULT', state: tags.SENSOR_FAULT, color: 'red' },
+    },
+    {
+      comment: 'Klapan diaqnostikası: əmr ilə mövqe 2 s ərzində > 10% fərqli',
+      contacts: [
+        { label: '|CMD-POS| > 10', kind: 'NO', state: valveDevTime > 0 },
+        { label: 'T#2s', kind: 'TON', state: tags.VALVE_FAULT },
+      ],
+      coil: { label: 'VALVE_FAULT', state: tags.VALVE_FAULT, color: 'red' },
+    },
+    {
+      comment: 'AVTO rejimdə PID girişi idarə edir (sensor xətasında söndürülür)',
+      contacts: [
+        { label: 'MAN_RUN', kind: 'NC', state: tags.MAN_RUN },
+        { label: 'SENSOR_FAULT', kind: 'NC', state: tags.SENSOR_FAULT },
+        { label: 'PUMP_ENABLE', kind: 'NO', state: tags.PUMP_ENABLE },
+      ],
+      coil: { label: 'PID_AUTO', state: mode === 'AUTO' && !tags.SENSOR_FAULT && tags.PUMP_ENABLE, color: 'sky' },
+    },
+  ];
+  const activeCount = rungs.filter(r => r.coil.state).length;
 
   const handleZoomIn = () => setZoomLevel(prev => Math.min(prev + 0.25, 2.5));
   const handleZoomOut = () => setZoomLevel(prev => Math.max(prev - 0.25, 0.5));
   const handleResetZoom = () => setZoomLevel(1);
 
   const renderLadderLogic = (scale: number, isExpandedView: boolean) => (
-    <div 
+    <div
       className={cn(
-        "min-w-[280px] sm:min-w-[500px] flex flex-col gap-6 sm:gap-8 relative border-l-4 border-cyan-500/30 pl-3 sm:pl-4 py-3 sm:py-4 transition-transform duration-300 origin-top-left",
-        isExpandedView ? "min-h-[400px] sm:min-h-[600px]" : "h-full"
+        "min-w-[440px] flex flex-col gap-5 sm:gap-6 relative border-l-4 border-r-4 border-cyan-500/30 px-2 sm:px-3 py-3",
+        isExpandedView && "min-h-[400px]"
       )}
-      style={{ transform: `scale(${scale})` }}
+      style={{ zoom: scale }}
     >
-      {/* Rung 1: PUMP_ENABLE */}
-      <div className="flex items-center group relative cursor-pointer" title="Water Level <= 90 to allow pump">
-        <div className="absolute -left-8 text-xs text-slate-500 opacity-50 group-hover:opacity-100 transition-opacity font-mono">001</div>
-        <div className={cn("h-1 w-12 transition-colors duration-300", getLineClass(true))} />
-
-        <div className="flex flex-col items-center mx-3 group-hover:-translate-y-1 transition-transform">
-          <span className={cn("text-xs mb-1.5 transition-colors duration-300 font-bold", getLabelClass(!tags.HIGH_LIMIT))} style={{ fontFamily: 'Share Tech Mono, monospace' }}>HIGH_LIMIT (NC)</span>
-          <div className="flex items-center h-10">
-            <div className={cn("w-5 h-1 transition-colors duration-300", getLineClass(true))} />
-            <div className={cn("w-1 h-8 transition-all duration-300", getLineClass(!tags.HIGH_LIMIT))} />
-            <div className={cn("h-9 w-1.5 transform rotate-45 mx-0.5 transition-all duration-300 shadow-[0_0_5px_rgba(255,0,0,0.5)]", getLineClass(!tags.HIGH_LIMIT), !tags.HIGH_LIMIT ? "bg-red-500" : "")} />
-            <div className={cn("w-1 h-8 transition-all duration-300", getLineClass(!tags.HIGH_LIMIT))} />
-            <div className={cn("w-5 h-1 transition-colors duration-300", getLineClass(!tags.HIGH_LIMIT))} />
-          </div>
-        </div>
-
-        <div className={cn("h-1 flex-1 transition-colors duration-300", getLineClass(!tags.HIGH_LIMIT))} />
-
-        <div className="flex flex-col items-center mx-3 group-hover:-translate-y-1 transition-transform">
-          <span className={cn("text-xs mb-1.5 transition-colors duration-300 font-bold", getLabelClass(tags.PUMP_ENABLE))} style={{ fontFamily: 'Share Tech Mono, monospace' }}>( ) PUMP_ENABLE</span>
-          <div className="flex items-center h-10">
-            <div className={cn("w-3 h-1", getLineClass(!tags.HIGH_LIMIT))} />
-            <div className={cn("w-3 h-8 rounded-l-full border-l-4 border-y-4 border-r-0 transition-all duration-300", tags.PUMP_ENABLE ? "border-emerald-400 shadow-[-2px_0_8px_rgba(52,211,153,0.8)]" : "border-slate-600/40")} />
-            <div className="w-4" />
-            <div className={cn("w-3 h-8 rounded-r-full border-r-4 border-y-4 border-l-0 transition-all duration-300", tags.PUMP_ENABLE ? "border-emerald-400 shadow-[2px_0_8px_rgba(52,211,153,0.8)]" : "border-slate-600/40")} />
-            <div className={cn("w-3 h-1", getLineClass(tags.PUMP_ENABLE))} />
-          </div>
-        </div>
-
-        <div className={cn("h-1 w-12 transition-colors duration-300", getLineClass(tags.PUMP_ENABLE))} />
-        <div className="w-4 h-full border-r-4 border-cyan-500/20 absolute right-0 top-0 bottom-0"></div>
-      </div>
-
-      {/* Rung 2: ALARM_HIGH */}
-      <div className="flex items-center group relative cursor-pointer" title="Triggers HIGH ALARM if Level >= 95">
-        <div className="absolute -left-8 text-xs text-slate-500 opacity-50 group-hover:opacity-100 transition-opacity font-mono">002</div>
-        <div className={cn("h-1 w-12", getLineClass(true))} />
-
-        <div className="flex flex-col items-center mx-3 group-hover:-translate-y-1 transition-transform">
-          <span className={cn("text-xs mb-1.5 transition-colors duration-300 font-bold", getLabelClass(tags.ALARM_HIGH))} style={{ fontFamily: 'Share Tech Mono, monospace' }}>LEVEL &gt;= 95 (NO)</span>
-          <div className="flex items-center h-10">
-            <div className={cn("w-5 h-1", getLineClass(true))} />
-            <div className={cn("w-1 h-8 transition-all duration-300", getLineClass(tags.ALARM_HIGH))} />
-            <div className="w-4" />
-            <div className={cn("w-1 h-8 transition-all duration-300", getLineClass(tags.ALARM_HIGH))} />
-            <div className={cn("w-5 h-1 transition-colors duration-300", getLineClass(tags.ALARM_HIGH))} />
-          </div>
-        </div>
-
-        <div className={cn("h-1 flex-1 transition-colors duration-300", getLineClass(tags.ALARM_HIGH))} />
-
-        <div className="flex flex-col items-center mx-3 group-hover:-translate-y-1 transition-transform">
-          <span className={cn("text-xs mb-1.5 transition-colors duration-300 font-bold", getLabelClass(tags.ALARM_HIGH))} style={{ fontFamily: 'Share Tech Mono, monospace' }}>( ) ALARM_HIGH</span>
-          <div className="flex items-center h-10">
-            <div className={cn("w-3 h-1", getLineClass(tags.ALARM_HIGH))} />
-            <div className={cn("w-3 h-8 rounded-l-full border-l-4 border-y-4 border-r-0 transition-all duration-300", tags.ALARM_HIGH ? "border-red-500 shadow-[-2px_0_8px_rgba(239,68,68,0.8)]" : "border-slate-600/40")} />
-            <div className="w-4" />
-            <div className={cn("w-3 h-8 rounded-r-full border-r-4 border-y-4 border-l-0 transition-all duration-300", tags.ALARM_HIGH ? "border-red-500 shadow-[2px_0_8px_rgba(239,68,68,0.8)]" : "border-slate-600/40")} />
-            <div className={cn("w-3 h-1", getLineClass(tags.ALARM_HIGH))} />
-          </div>
-        </div>
-
-        <div className={cn("h-1 w-12 transition-colors duration-300", getLineClass(tags.ALARM_HIGH))} />
-      </div>
-
-      {/* Rung 3: ALARM_LOW */}
-      <div className="flex items-center group relative cursor-pointer" title="Triggers LOW ALARM if Level <= 5">
-        <div className="absolute -left-8 text-xs text-slate-500 opacity-50 group-hover:opacity-100 transition-opacity font-mono">003</div>
-        <div className={cn("h-1 w-12", getLineClass(true))} />
-
-        <div className="flex flex-col items-center mx-3 group-hover:-translate-y-1 transition-transform">
-          <span className={cn("text-xs mb-1.5 transition-colors duration-300 font-bold", getLabelClass(tags.ALARM_LOW))} style={{ fontFamily: 'Share Tech Mono, monospace' }}>LEVEL &lt;= 5 (NO)</span>
-          <div className="flex items-center h-10">
-            <div className={cn("w-5 h-1", getLineClass(true))} />
-            <div className={cn("w-1 h-8 transition-all duration-300", getLineClass(tags.ALARM_LOW))} />
-            <div className="w-4" />
-            <div className={cn("w-1 h-8 transition-all duration-300", getLineClass(tags.ALARM_LOW))} />
-            <div className={cn("w-5 h-1 transition-colors duration-300", getLineClass(tags.ALARM_LOW))} />
-          </div>
-        </div>
-
-        <div className={cn("h-1 flex-1 transition-colors duration-300", getLineClass(tags.ALARM_LOW))} />
-
-        <div className="flex flex-col items-center mx-3 group-hover:-translate-y-1 transition-transform">
-          <span className={cn("text-xs mb-1.5 transition-colors duration-300 font-bold", getLabelClass(tags.ALARM_LOW))} style={{ fontFamily: 'Share Tech Mono, monospace' }}>( ) ALARM_LOW</span>
-          <div className="flex items-center h-10">
-            <div className={cn("w-3 h-1", getLineClass(tags.ALARM_LOW))} />
-            <div className={cn("w-3 h-8 rounded-l-full border-l-4 border-y-4 border-r-0 transition-all duration-300", tags.ALARM_LOW ? "border-amber-400 shadow-[-2px_0_8px_rgba(251,191,36,0.8)]" : "border-slate-600/40")} />
-            <div className="w-4" />
-            <div className={cn("w-3 h-8 rounded-r-full border-r-4 border-y-4 border-l-0 transition-all duration-300", tags.ALARM_LOW ? "border-amber-400 shadow-[2px_0_8px_rgba(251,191,36,0.8)]" : "border-slate-600/40")} />
-            <div className={cn("w-3 h-1", getLineClass(tags.ALARM_LOW))} />
-          </div>
-        </div>
-
-        <div className={cn("h-1 w-12 transition-colors duration-300", getLineClass(tags.ALARM_LOW))} />
-      </div>
-
+      {rungs.map((rung, i) => <Rung key={rung.coil.label} index={i + 1} rung={rung} />)}
     </div>
   );
 
@@ -196,8 +250,8 @@ export function LadderEditor() {
         {/* Modal Footer - Responsive */}
         <div className="border-t border-cyan-500/30 bg-slate-800/80 px-3 py-2 sm:px-4 flex flex-wrap justify-between items-center gap-1 text-[10px] sm:text-xs text-slate-400 font-mono shrink-0">
           <div className="flex gap-3 sm:gap-4">
-            <span>Rungs: 3</span>
-            <span>Active: {[!tags.HIGH_LIMIT && tags.PUMP_ENABLE, tags.ALARM_HIGH, tags.ALARM_LOW].filter(Boolean).length}</span>
+            <span>Rungs: {rungs.length}</span>
+            <span>Active: {activeCount}</span>
           </div>
           <div>Cycle: 12ms</div>
         </div>
@@ -208,7 +262,7 @@ export function LadderEditor() {
 
   return (
     <>
-      <div className="bg-slate-900/70 backdrop-blur-md rounded-2xl border border-slate-700/50 p-5 shadow-lg flex-1 flex flex-col min-h-0 relative group">
+      <div className="bg-slate-900/70 backdrop-blur-md rounded-2xl border border-slate-700/50 p-4 sm:p-5 shadow-lg flex-1 flex flex-col min-h-0 relative group">
         <div className="flex items-center gap-2 mb-4 shrink-0">
           <GitMerge size={18} className="text-sky-400" />
           <h2 className="text-base font-semibold font-manrope text-slate-100">Ladder Məntiqi</h2>
@@ -223,8 +277,8 @@ export function LadderEditor() {
           </button>
         </div>
 
-        <div className="flex-1 overflow-x-auto overflow-y-hidden">
-          {renderLadderLogic(0.8, false)}
+        <div className="flex-1 min-h-0 overflow-auto custom-scrollbar">
+          {renderLadderLogic(0.85, false)}
         </div>
       </div>
 
